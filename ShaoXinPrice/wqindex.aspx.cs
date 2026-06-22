@@ -16,7 +16,7 @@ public partial class wqindex : Page_Base
         if (string.IsNullOrEmpty(user))
         {
             var response = base.Response;
-            response.Redirect("login.aspx", false);
+            //response.Redirect("login.aspx", false);
         }
         username = user;
         string sql = " SELECT top 1 roleid FROM T_Users where state = 0 and loginname='" + user + "'";

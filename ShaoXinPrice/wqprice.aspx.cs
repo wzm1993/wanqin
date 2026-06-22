@@ -15,7 +15,7 @@ public partial class wqprice : Page_Base
         if (string.IsNullOrEmpty(user))
         {
             var response = base.Response;
-            response.Redirect("login.aspx", false);
+            //response.Redirect("login.aspx", false);
         }
         username = user;
     }

@@ -8,7 +8,6 @@
     <title>万青ERP</title>
     <meta name="renderer" content="webkit">
     <meta http-equiv="x-ua-compatible" content="ie=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
@@ -44,10 +43,11 @@
                 </li>
             </ul>
             <ul class="layui-nav layui-layout-right">
-                <li class="layui-nav-item layui-hide layui-show-md-inline-block">tester
-                <dl class="layui-nav-child">
-                    <dd><a href="">退出</a></dd>
-                </dl>
+                <li class="layui-nav-item layui-hide layui-show-md-inline-block"><%=GetUsername() %>
+                    <dl class="layui-nav-child">
+                        <dd><a href="">刷新</a></dd>
+                        <dd><a href="#" onclick="changepsd()">修改密码</a></dd>
+                    </dl>
                 </li>
                 <li class="layui-nav-item" lay-header-event="menuright" lay-unselect>
                     <a href="login.aspx">
@@ -62,6 +62,8 @@
                 <!-- 左侧导航区域（可配合layui已有的垂直导航） -->
                 <ul class="layui-nav layui-nav-tree" lay-filter="test">
                     <li class="layui-nav-item"><a href="wqindex.aspx">主页</a></li>
+                    <li class="layui-nav-item"><a href="wqpersons.aspx" target="_blank">人员管理</a></li>
+                    <li class="layui-nav-item"><a href="login2.aspx" target="_blank">报工台</a></li>
                     <li class="layui-nav-item"><a href="wqsale.aspx">销售管理</a></li>
                     <li class="layui-nav-item">
                         <a class="" href="javascript:;">生产管理</a>
@@ -70,6 +72,8 @@
                             <dd><a href="wqdispatch.aspx">派工管理</a></dd>
                             <dd><a href="wqreportwork.aspx">报工管理</a></dd>
                             <dd><a href="wqprice.aspx">工序价格</a></dd>
+                            <dd><a href="report8.aspx">生产日报表</a></dd>
+                            <dd><a href="report9.aspx">不良件登记表</a></dd>
                         </dl>
                     </li>
                     <li class="layui-nav-item">
@@ -110,6 +114,26 @@
                             </div>
                         </div>
                         <div class="layui-inline">
+                            <label class="layui-form-label">产线</label>
+                            <div class="layui-input-inline">
+                                <input type="text" name="cx" id="cx" lay-verify="" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">部门</label>
+                            <div class="layui-input-inline">
+                                <select class="layui-input" name="dep" id="dep" style="-webkit-appearance: auto;" lay-filter="IFilter" lay-verify="" lay-search>
+                                    <option value="" selected="">------请选择------</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">存货</label>
+                            <div class="layui-input-inline">
+                                <input type="text" name="inventoryCode" id="inventoryCode" lay-verify="" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
                             <label class="layui-form-label">操作人</label>
                             <div class="layui-input-inline">
                                 <input type="text" name="worker" id="worker" lay-verify="" autocomplete="off" class="layui-input">
@@ -126,6 +150,12 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label"></label>
+                            <div class="layui-input-inline">
+                                <button type="button" class="layui-btn" onclick="printgp()">导出</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -134,125 +164,90 @@
         </div>
         <script type="text/html" id="toolbar">
             <div class="layui-btn-container">
-                
-                <button class="layui-btn layui-btn-danger layui-btn-xs deletebtn" lay-event="del" >删除</button>
+
+                <button class="layui-btn layui-btn-danger layui-btn-xs deletebtn" lay-event="del">删除</button>
             </div>
         </script>
         <script type="text/html" id="toolbars">
             <div class="layui-btn-container">
-                <button class="layui-btn  layui-btn-xs" lay-event="outsource">新增</button>
-                <button class="layui-btn  layui-btn-xs" lay-event="product">删除</button>
+                <%--<button class="layui-btn  layui-btn-xs" lay-event="outsource">新增</button>
+                <button class="layui-btn  layui-btn-xs" lay-event="product">删除</button>--%>
             </div>
         </script>
         <script src="js/layui.js" charset="utf-8"></script>
         <script src="js/jquery/1.9.1/jquery.min.js" charset="utf-8"></script>
         <script src="js/excel.js" charset="utf-8"></script>
         <script>
+            getcj();
+            function getFilters(overrides) {
+                    var filters = {
+                        inventoryname: $('#inventoryname').val() || '',
+                        inventoryCode: $('#inventoryCode').val() || '',
+                        productcode: $('#productcode').val() || '',
+                        processCode: $('#processcode').val() || '',
+                        worker: $('#worker').val() || '',
+                        startDate: $('#startdate').val() || '',
+                        endDate: $('#enddate').val() || '',
+                        cx: $('#cx').val() || '',
+                        dep: $('#dep').val() || ''
+                    };
+
+                    return $.extend(filters, overrides || {});
+                }
             layui.use(['element', 'table', 'laypage', 'jquery', 'laydate', 'util', 'layer', 'form'], function () {
                 var laydate = layui.laydate;
+                
+
+                function reloadTitles(overrides) {
+                    layui.table.reload('titles', {
+                        url: 'ajax/wqgetworkreportlist.aspx',
+                        page: {
+                            curr: 1
+                        },
+                        where: getFilters(overrides)
+                    });
+                }
+
                 laydate.render({
                     elem: '#test-range' //开始时间和结束时间所在 input 框的父选择器
                     //设置开始日期、日期日期的 input 选择器
                     , range: ['#startdate', '#enddate'],
                     change: function (value, date) {
-                        var inventoryname = $('#inventoryname').val();
-                        var productcode = $('#productcode').val();
-                        var processcode = $('#processcode').val();
-                        var worker = $('#worker').val();
-                        var startdate = value.substring(0, 10);
-                        var enddate = value.substring(value.length - 10, value.length);
-                        var table = layui.table;
-                        var customerid = $('#customerid').val();
-                        table.reload('titles', {
-                            url: 'ajax/wqgetworkreportlist.aspx',
-                            page: {
-                                curr: 1
-                            }, where: { inventoryname: inventoryname, productcode: productcode, processcode: processcode, worker: worker, startdate: startdate, enddate: enddate }
-                        })
+                        reloadTitles({
+                            startDate: value.substring(0, 10),
+                            endDate: value.substring(value.length - 10, value.length)
+                        });
                     },
                     done: function () {
                     }
                 });
+                var form = layui.form
+                    , layer = layui.layer
+                    , layedit = layui.layedit;
+                form.on('select(IFilter)', function (data) {
+                    reloadTitles({ dep: data.value });
+                });
                 $('#inventoryname').on("input", function (e) {
-                    var inventoryname = e.delegateTarget.value;
-                    var productcode = $('#productcode').val();
-                    var processCode = $('#processCode').val();
-                    var worker = $('#worker').val();
-                    var startDate = $('#startDate').val();
-                    var endDate = $('#endDate').val();
-
-                    var table = layui.table;
-                    var customerID = $('#customerID').val();
-                    table.reload('titles', {
-                        url: 'ajax/wqgetworkreportlist.aspx',
-                        page: {
-                            curr: 1
-                        }, where: { inventoryname: inventoryname, productcode: productcode, processCode: processCode, worker: worker, startDate: startDate, endDate: endDate }
-                    })
+                    reloadTitles({ inventoryname: e.delegateTarget.value });
+                });
+                $('#inventoryCode').on("input", function (e) {
+                    reloadTitles({ inventoryCode: e.delegateTarget.value });
                 });
                 $('#productcode').on("input", function (e) {
-                    var inventoryname = $('#inventoryname').val();
-                    var productcode = e.delegateTarget.value;
-                    var processCode = $('#processCode').val();
-                    var worker = $('#worker').val();
-                    var startDate = $('#startDate').val();
-                    var endDate = $('#endDate').val();
-
-                    var table = layui.table;
-                    var customerID = $('#customerID').val();
-                    table.reload('titles', {
-                        url: 'ajax/wqgetworkreportlist.aspx',
-                        page: {
-                            curr: 1
-                        }, where: { inventoryname: inventoryname, productcode: productcode, processCode: processCode, worker: worker, startDate: startDate, endDate: endDate }
-                    })
+                    reloadTitles({ productcode: e.delegateTarget.value });
                 });
-                $('#processCode').on("input", function (e) {
-                    var inventoryname = $('#inventoryname').val();
-                    var productcode = $('#productcode').val();
-                    var processCode = e.delegateTarget.value;
-                    var worker = $('#worker').val();
-                    var startDate = $('#startDate').val();
-                    var endDate = $('#endDate').val();
-
-                    var table = layui.table;
-                    var customerID = $('#customerID').val();
-                    table.reload('titles', {
-                        url: 'ajax/wqgetworkreportlist.aspx',
-                        page: {
-                            curr: 1
-                        }, where: { inventoryname: inventoryname, productcode: productcode, processCode: processCode, worker: worker, startDate: startDate, endDate: endDate }
-                    })
+                $('#processcode').on("input", function (e) {
+                    reloadTitles({ processCode: e.delegateTarget.value });
                 });
                 $('#worker').on("input", function (e) {
-                    var inventoryname = $('#inventoryname').val();
-                    var productcode = $('#productcode').val();
-                    var processCode = $('#processCode').val();
-                    var worker = e.delegateTarget.value;
-                    var startDate = $('#startDate').val();
-                    var endDate = $('#endDate').val();
-
-                    var table = layui.table;
-                    var customerID = $('#customerID').val();
-                    table.reload('titles', {
-                        url: 'ajax/wqgetworkreportlist.aspx',
-                        page: {
-                            curr: 1
-                        }, where: { inventoryname: inventoryname, productcode: productcode, processCode: processCode, worker: worker, startDate: startDate, endDate: endDate }
-                    })
+                    reloadTitles({ worker: e.delegateTarget.value });
                 });
                 var table = layui.table;
-                var inventoryname = $('#inventoryname').val();
-                var productcode = $('#productcode').val();
-                var processcode = $('#processcode').val();
-                var worker = $('#worker').val();
-                var startdate = $('#startdate').val();
-                var enddate = $('#enddate').val();
                 table.render({
                     elem: "#titles",
                     //data: eval(data.data),
                     url: 'ajax/wqgetworkreportlist.aspx',
-                    where: { inventoryname: inventoryname, productcode: productcode, processcode: processcode, worker: worker, startdate: startdate, enddate: enddate  },
+                    where: getFilters(),
                     page: true,
                     title: '工票',
                     toolbar: '#toolbars',
@@ -265,15 +260,26 @@
                         { type: "checkbox", fixed: 'left', width: 40 },
                         { type: 'numbers', title: '序号', width: 40, fixed: 'left' },
                         { field: "processCode", title: "工票号", align: "center" },
+                        { field: "processDate", title: "工票日期", align: "center" },
                         { field: "productCode", title: "生产订单号", align: "center" },
                         { field: "inventoryCode", title: "产品编号", align: "center" },
                         { field: "inventoryName", title: "产品名称", align: "center" },
+                        { field: "bomName", title: "小工序", align: "center" },
                         { field: "worker", title: "报工人", align: "center" },
                         { field: "reportNum1", title: "合格数量", align: "center" },
-                        { field: "reportNum2", title: "责废数量", align: "center" },
-                        { field: "reportNum3", title: "料废数量", align: "center" },
+                        //{ field: "reportNum2", title: "责废数量", align: "center" },
+                        //{ field: "reportNum3", title: "料废数量", align: "center" },
+                        { field: "reportNum4", title: "责废数量", width: 120, align: "center" },
+                        { field: "reportNum5", title: "锻废数量", width: 120, align: "center" },
+                        { field: "reportNum6", title: "上工序废数量", width: 120, align: "center" },
+                        { field: "reportNum7", title: "调试废数量", width: 120, align: "center" },
+                        { field: "reportNum8", title: "其它数量", width: 120, align: "center" },
+                        { field: "reportNum9", title: "返工数量", width: 120, align: "center" },
+                        { field: "uid", title: "产成品入库单", align: "center" },
+                        { field: "uid2", title: "责废入库单", align: "center" },
+                        { field: "uid3", title: "料废入库单", align: "center" },
                         { title: "操作", align: "center", toolbar: '#toolbar' },
-                        
+
                     ]],
                     parseData: function (res) {
                         return {
@@ -320,10 +326,11 @@
                     if (layEvent === 'del') { //删除
 
                         layer.confirm('真的删除行么', function (index) {
-                            obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
+
                             layer.close(index);
                             $.post("ajax/WQDelReportWoek.aspx", { id: data.id }, function (data) {
                                 if (data.code == "0") {
+                                    obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
                                     layer.msg(data.msg);
                                 } else {
                                     layer.msg(data.msg);
@@ -412,7 +419,46 @@
                     //}
                 });
             })
-            
+            function changepsd() {
+                layer.open({
+                    type: 2
+                    , title: '编辑'
+                    , content: './wqpersons3.aspx?id=' + "<%=GetUsername()%>"
+                    , area: ['25%', '100%']
+                    , offset: 'rt' //右上角
+                    , anim: 5
+                    , shadeClose: true
+                    , scrollbar: false
+                });
+            }
+            function getcj() {
+                //检查项目添加到下拉框中
+                $.ajax({
+                    url: "ajax/WQGetDep.aspx",
+                    dataType: 'json',
+                    contentType: "application/json",
+                    type: 'post',
+                    success: function (data) {
+                        var datas = eval(data.data);
+                        $("#dep").empty();//清空下拉框的值
+                        $('#dep').append(new Option("", ""));
+                        $.each(datas, function (index, item) {
+                            $('#dep').append(new Option(item.Name, item.Name));// 下拉菜单里添加元素
+                        });
+                        layui.form.render("select");//重新渲染 固定写法
+                    }
+                });
+            };
+            function printgp() {
+                $.post("ajax/WQDownLoadReportWork.aspx", getFilters(), function (data) {
+                    if (data.code == "0") {
+                        window.open("./images/" + data.msg);
+                        layer.msg(data.msg);
+                    } else {
+                        layer.msg(data.msg);
+                    }
+                });
+            }
         </script>
 </body>
 </html>

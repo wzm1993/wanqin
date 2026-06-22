@@ -31,6 +31,12 @@
         .layui-table, .layui-table-view {
             margin: 0px 20px;
         }
+        .layui-form-item .layui-inline {
+        margin-right:0px;
+        }
+        .layui-form-item .layui-input-inline {
+        width:160px;
+        }
     </style>
 </head>
 <body>
@@ -44,10 +50,11 @@
                 </li>
             </ul>
             <ul class="layui-nav layui-layout-right">
-                <li class="layui-nav-item layui-hide layui-show-md-inline-block">tester
+                <li class="layui-nav-item layui-hide layui-show-md-inline-block"><%=GetUsername() %>
                 <dl class="layui-nav-child">
-                    <dd><a href="">退出</a></dd>
-                </dl>
+                        <dd><a href="">刷新</a></dd>
+                        <dd><a href="#" onclick="changepsd()">修改密码</a></dd>
+                    </dl>
                 </li>
                 <li class="layui-nav-item" lay-unselect>
                     <a href="login.aspx">
@@ -62,6 +69,8 @@
                 <!-- 左侧导航区域（可配合layui已有的垂直导航） -->
                 <ul class="layui-nav layui-nav-tree" lay-filter="test">
                     <li class="layui-nav-item"><a href="wqindex.aspx">主页</a></li>
+                    <li class="layui-nav-item"><a href="wqpersons.aspx" target="_blank">人员管理</a></li>
+                    <li class="layui-nav-item"><a href="login2.aspx" target="_blank">报工台</a></li>
                     <li class="layui-nav-item"><a href="wqsale.aspx">销售管理</a></li>
                     <li class="layui-nav-item">
                         <a class="" href="javascript:;">生产管理</a>
@@ -70,6 +79,8 @@
                             <dd><a href="wqdispatch.aspx">派工管理</a></dd>
                             <dd><a href="wqreportwork.aspx">报工管理</a></dd>
                             <dd><a href="wqprice.aspx">工序价格</a></dd>
+                            <dd><a href="report8.aspx">生产日报表</a></dd>
+                            <dd><a href="report9.aspx">不良件登记表</a></dd>
                         </dl>
                     </li>
                     <li class="layui-nav-item">
@@ -120,21 +131,74 @@
                             </div>
                         </div>
                         <div class="layui-inline">
-                            <label class="layui-form-label">工序</label>
+                            <label class="layui-form-label">状态</label>
                             <div class="layui-input-inline">
+                                <select class="layui-input" name="status" id="status" style="-webkit-appearance: auto;" lay-filter="IFilter2" lay-verify="" lay-ver="" lay-search>
+                                    <option value="0" >未完工</option>
+                                    <option value="1" >已完工</option>
+                                </select>
+                            </div>
+                            <%--<div class="layui-input-inline">
                                 <input type="text" name="cInvName" id="cInvName" lay-verify="" autocomplete="off" class="layui-input">
+                            </div>--%>
+                            <input type="hidden" id="cInvName" value="">
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">上道报工量</label>
+                            <div class="layui-input-inline">
+                                <select class="layui-input" name="status2" id="status2" style="-webkit-appearance: auto;" lay-filter="IFilter3" lay-verify="" lay-ver="" lay-search>
+                                    <option value="0" >>0</option>
+                                    <option value="1" >=0</option>
+                                    <option value="2" >所有</option>
+                                </select>
                             </div>
                         </div>
                         <div class="layui-inline">
                             <label class="layui-form-label">客户名称</label>
                             <div class="layui-input-inline">
-                                <input type="tel" name="customer" id="customer" lay-verify="" autocomplete="off" class="layui-input">
+                                <input type="text" name="customer" id="customer" lay-verify="" autocomplete="off" class="layui-input">
                             </div>
                         </div>
                         <div class="layui-inline">
                             <label class="layui-form-label">存货编码</label>
                             <div class="layui-input-inline">
-                                <input type="tel" name="cInvCode" id="cInvCode" lay-verify="" autocomplete="off" class="layui-input">
+                                <input type="text" name="cInvCode" id="cInvCode" lay-verify="" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        
+                        <div class="layui-inline">
+                            <label class="layui-form-label">车间</label>
+                            <div class="layui-input-inline">
+                                <select class="layui-input" name="dep" id="dep" style="-webkit-appearance: auto;" lay-filter="IFilter" lay-verify="" lay-ver="" lay-search>
+                                    <option value="" >--------</option>
+                                    <option value="委外" >委外</option>
+                                    <option value="割料" >割料</option>
+                                    <option value="锻造" >锻造</option>
+                                    <option value="热处理" >热处理</option>
+                                    <option value="粗车" >粗车</option>
+                                    <option value="精车" >精车</option>
+                                    <option value="磨加工" >磨加工</option>
+                                    <option value="外协" >外协</option>
+                                    <option value="成品检验区" >成品检验区</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">工序</label>
+                            <div class="layui-input-inline">
+                                <input type="text" name="bomname" id="bomname" lay-verify="" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">完工数量</label>
+                            <div class="layui-input-inline">
+                                <select class="layui-input" name="status3" id="status3" style="-webkit-appearance: auto;" lay-filter="IFilter4" lay-verify="" lay-ver="" lay-search>
+                                    <option value="0" ></option>
+                                    <option value="1" >完工数量＜排产数量</option>
+                                    <option value="2" >完工数量=排产数量</option>
+                                    <option value="3" >完工数量＞排产数量</option>
+<option value="4" >完工数量＜上工序报工量</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -205,17 +269,113 @@
                     var customer = $('#customer').val();
                     var startDate = value.substring(0, 10);
                     var endDate = value.substring(value.length - 10, value.length);
+                    var dep = $('#dep').val();
+                    var bomname = $('#bomname').val();
+                    var status = $('#status').val();
+                    var status2 = $('#status2').val();
+                    var status3 = $('#status3').val();
                     var table = layui.table;
                     //var customerID = $('#customerID').val();
                     table.reload('titles', {
                         url: 'ajax/WQGetOrderList.aspx',
                         page: {
                             curr: 1
-                        }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate }
+                        }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname }
                     })
                 },
                 done: function () {
                 }
+            });
+            var form = layui.form
+                , layer = layui.layer
+                , layedit = layui.layedit;
+            form.on('select(IFilter)', function(data){
+                var value = data.value; // 获取选中的值
+                var SoCode = $('#SoCode').val();
+                var cInvName = $('#cInvName').val();
+                var cInvCode = $('#cInvCode').val();
+                var customer = $('#customer').val();
+                var startDate = $('#startDate').val();
+                var endDate = $('#endDate').val();
+                var MoCode = $('#MoCode').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
+                var bomname = $('#bomname').val();
+                var table = layui.table;
+                //var customerID = $('#customerID').val();
+                table.reload('titles', {
+                    url: 'ajax/WQGetOrderList.aspx',
+                    page: {
+                        curr: 1
+                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:value,status:status,status2:status2,status3:status3,bomname:bomname }
+                })
+            });
+            form.on('select(IFilter2)', function(data){
+                var value = data.value; // 获取选中的值
+                var SoCode = $('#SoCode').val();
+                var cInvName = $('#cInvName').val();
+                var cInvCode = $('#cInvCode').val();
+                var customer = $('#customer').val();
+                var startDate = $('#startDate').val();
+                var endDate = $('#endDate').val();
+                var MoCode = $('#MoCode').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var table = layui.table;
+                //var customerID = $('#customerID').val();
+                table.reload('titles', {
+                    url: 'ajax/WQGetOrderList.aspx',
+                    page: {
+                        curr: 1
+                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:value,status2:status2,status3:status3,bomname:bomname }
+                })
+            });
+            form.on('select(IFilter3)', function(data){
+                var value = data.value; // 获取选中的值
+                var SoCode = $('#SoCode').val();
+                var cInvName = $('#cInvName').val();
+                var cInvCode = $('#cInvCode').val();
+                var customer = $('#customer').val();
+                var startDate = $('#startDate').val();
+                var endDate = $('#endDate').val();
+                var MoCode = $('#MoCode').val();
+                var status = $('#status').val();
+                var status3 = $('#status3').val();
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var table = layui.table;
+                //var customerID = $('#customerID').val();
+                table.reload('titles', {
+                    url: 'ajax/WQGetOrderList.aspx',
+                    page: {
+                        curr: 1
+                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:value,status3:status3,bomname:bomname }
+                })
+            });
+            form.on('select(IFilter4)', function(data){
+                var value = data.value; // 获取选中的值
+                var SoCode = $('#SoCode').val();
+                var cInvName = $('#cInvName').val();
+                var cInvCode = $('#cInvCode').val();
+                var customer = $('#customer').val();
+                var startDate = $('#startDate').val();
+                var endDate = $('#endDate').val();
+                var MoCode = $('#MoCode').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var table = layui.table;
+                //var customerID = $('#customerID').val();
+                table.reload('titles', {
+                    url: 'ajax/WQGetOrderList.aspx',
+                    page: {
+                        curr: 1
+                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:value,bomname:bomname }
+                })
             });
             $('#MoCode').on("input", function (e) {
                 var SoCode = $('#SoCode').val();
@@ -225,14 +385,18 @@
                 var startDate = $('#startDate').val();
                 var endDate = $('#endDate').val();
                 var MoCode = e.delegateTarget.value;
-                
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
                 var table = layui.table;
                 //var customerID = $('#customerID').val();
                 table.reload('titles', {
                     url: 'ajax/WQGetOrderList.aspx',
                     page: {
                         curr: 1
-                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate }
+                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname }
                 })
             })
             $('#SoCode').on("input", function (e) {
@@ -243,14 +407,18 @@
                 var startDate = $('#startDate').val();
                 var endDate = $('#endDate').val();
                 var SoCode = e.delegateTarget.value;
-                
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
                 var table = layui.table;
                 //var customerID = $('#customerID').val();
                 table.reload('titles', {
                     url: 'ajax/WQGetOrderList.aspx',
                     page: {
                         curr: 1
-                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate }
+                    }, where: { MoCode: MoCode,SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname }
                 })
             })
             $('#cInvName').on("input", function (e) {
@@ -262,13 +430,18 @@
                 var startDate = $('#startDate').val();
                 var endDate = $('#endDate').val();
                 var cInvName = e.delegateTarget.value;
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
                 var table = layui.table;
                 //var customerID = $('#customerID').val();
                 table.reload('titles', {
                     url: 'ajax/WQGetOrderList.aspx',
                     page: {
                         curr: 1
-                    }, where: {MoCode: MoCode,SoCode:SoCode,  cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate}
+                    }, where: {MoCode: MoCode,SoCode:SoCode,  cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname}
                 })
 
             })
@@ -281,13 +454,41 @@
                 var startDate = $('#startDate').val();
                 var endDate = $('#endDate').val();
                 var cInvCode = e.delegateTarget.value;
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
                 var table = layui.table;
                 //var customerID = $('#customerID').val();
                 table.reload('titles', {
                     url: 'ajax/WQGetOrderList.aspx',
                     page: {
                         curr: 1
-                    }, where: { MoCode: MoCode,SoCode:SoCode,  cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate }
+                    }, where: { MoCode: MoCode,SoCode:SoCode,  cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname }
+                })
+
+            })
+            $('#bomname').on("input", function (e) {
+                var MoCode = $('#MoCode').val();
+                var SoCode = $('#SoCode').val();
+                var cInvName = $('#cInvName').val();
+                var cInvCode = $('#cInvCode').val();
+                var customer = $('#customer').val();
+                var startDate = $('#startDate').val();
+                var endDate = $('#endDate').val();
+                var bomname = e.delegateTarget.value;
+                var dep = $('#dep').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
+                var table = layui.table;
+                //var customerID = $('#customerID').val();
+                table.reload('titles', {
+                    url: 'ajax/WQGetOrderList.aspx',
+                    page: {
+                        curr: 1
+                    }, where: { MoCode: MoCode,SoCode:SoCode,  cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname }
                 })
 
             })
@@ -300,13 +501,18 @@
                 var startDate = $('#startDate').val();
                 var endDate = $('#endDate').val();
                 var customer = e.delegateTarget.value;
+                var dep = $('#dep').val();
+                var bomname = $('#bomname').val();
+                var status = $('#status').val();
+                var status2 = $('#status2').val();
+                var status3 = $('#status3').val();
                 var table = layui.table;
                 //var customerID = $('#customerID').val();
                 table.reload('titles', {
                     url: 'ajax/WQGetOrderList.aspx',
                     page: {
                         curr: 1
-                    }, where: { MoCode: MoCode, SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate}
+                    }, where: { MoCode: MoCode, SoCode:SoCode, cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname}
                 })
 
             })
@@ -318,11 +524,16 @@
             var customer = $('#customer').val();
             var startDate = $('#startDate').val();
             var endDate = $('#endDate').val();
+            var dep = $('#dep').val();
+            var bomname = $('#bomname').val();
+            var status = $('#status').val();
+            var status2 = $('#status2').val();
+            var status3 = $('#status3').val();
             table.render({
                 elem: "#titles",
                 //data: eval(data.data),
                 url: 'ajax/WQGetOrderList.aspx',
-                where: { MoCode: MoCode,SoCode:SoCode,  cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate },
+                where: { MoCode: MoCode,SoCode:SoCode,  cInvName: cInvName, cInvCode: cInvCode, customer: customer, startDate: startDate, endDate: endDate,dep:dep,status:status,status2:status2,status3:status3,bomname:bomname },
                 page: true,
                 title: '已选择的生产确认单',
                 toolbar: '#toolbars',
@@ -334,34 +545,39 @@
                 cols: [[
                     { type: "checkbox", fixed: 'left', width: 40 },
                     { type: 'numbers', title: '序号', width: 40, fixed: 'left' },
-                    //{ title: "操作", width: 160, align: "center", toolbar: '#toolbar' }, 
+                    //{ title: "操作", width: 80, align: "center", toolbar: '#toolbar' }, 
                     {
-                        title: "操作", width: 180, align: "center", templet: function (data) {
+                        title: "操作", width: 170, align: "center", templet: function (data) {
                             if (data.orderType == "委外订单" ) {
-                                return '<button class="layui-btn  layui-btn-xs " lay-event="out1">委外领料</button>  <button class="layui-btn  layui-btn-xs " lay-event="in1">采购入库</button>';
+                                return '<button class="layui-btn  layui-btn-xs " lay-event="out1">领料</button>  <button class="layui-btn  layui-btn-xs " lay-event="in1">入库</button><button class="layui-btn  layui-btn-xs " lay-event="print">打印</button>';
                             }
                             else {
                                 return '<button class="layui-btn  layui-btn-xs " lay-event="product">排产</button>';
                             }
                         }
                     }, 
-                    { field: "orderType", title: "订单类型",width: 100, align: "center" },
-                    { field: "state", title: "状态", width: 100, align: "center" },
-                    { field: "SoCode", title: "销售订单号",width: 120, align: "center" },
+                    { field: "orderType", title: "订单类型",width: 90, align: "center" },
+                    { field: "state", title: "状态", width: 90, align: "center" },
+                    { field: "cInvCode", title: "存货编码",width: 200, align: "center" },
+                    { field: "cInvName", title: "存货名称", width: 100, align: "center" }, 
+                    { field: "bomdetail", title: "工序", width: 200, align: "center" },
+                    { field: "Free1", title: "牌号",width: 110, align: "center" },
+                   
+                    { field: "Qty3", title: "上道工序报工量",width: 130, align: "center" },
+                    { field: "Qty", title: "排产数量", width: 90,align: "center" },
+                    { field: "Qty2", title: "完工数量", width: 90, align: "center" },
+ 
+{ field: "modate", title: "生产日期",width: 120, align: "center" },
+{ field: "cInvName2", title: "上道工序",width: 200, align: "center" },
+                    { field: "SoCode", title: "销售订单号", width: 125, align: "center" },
+                    { field: "SONum", title: "销售数量",width: 120, align: "center" },
                     { field: "MoCode", title: "生产订单号",width: 120, align: "center" },
-                    { field: "modate", title: "生产日期",width: 100, align: "center" },
+                    
                     { field: "cInvName", title: "本道工序",width: 100, align: "center" },
-                    { field: "cInvName2", title: "上道工序",width: 100, align: "center" },
-                    { field: "Qty3", title: "上道工序报工量",width: 100, align: "center" },
-                    { field: "Free1", title: "项目等级",width: 120, align: "center" },
-                    { field: "cCusName", title: "客户名称",width: 120, align: "center" },
-                    { field: "cCusName2", title: "委外商",width: 120, align: "center" },
-                    { field: "StartDate", title: "排产时间", width: 100, align: "center" },
-                    { field: "DueDate", title: "完工时间",width: 100, align: "center" },
-                    { field: "cInvCode", title: "存货编码",width: 120, align: "center" },
-                    { field: "cInvName", title: "存货名称",width: 120, align: "center" },
-                    { field: "Qty", title: "排产数量", width: 100,align: "center" },
-                    { field: "Qty2", title: "完工数量",width: 100, align: "center" },
+                    { field: "cCusName", title: "客户名称",width: 180, align: "center" },
+                    { field: "cCusName2", title: "委外商",width: 180, align: "center" },
+                    { field: "StartDate", title: "排产时间", width: 150, align: "center" },
+                    { field: "DueDate", title: "完工时间",width: 150, align: "center" },
                     { field: "remark", title: "备注",width: 120, align: "center" },
                     //{ field: "status2", title: "状态", align: "center" },
                     
@@ -418,10 +634,11 @@
                 if (layEvent === 'del') { //删除
 
                     layer.confirm('真的删除行么', function (index) {
-                        obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
+                        
                         layer.close(index);
                         $.post("ajax/DeleteQuote.aspx", { id: data.id, userName: "" }, function (data) {
                             if (data.code == "0") {
+                                obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
                                 layer.msg(data.msg);
                             } else {
                                 layer.msg(data.msg);
@@ -491,6 +708,14 @@
                             , scrollbar: false
                         });
 
+                }
+                if (layEvent === "print") {
+                    layer.open({
+                        type: 2
+                        , title: '票据打印'
+                        , content: './WQPrint2.aspx?id='+ data.MoDId
+                        , area: ['100%', '100%']
+                    });
                 }
             });
             table.on('toolbar(titles)', function (obj) {
@@ -577,6 +802,18 @@
                 }
             });
         })
+        function changepsd() {
+            layer.open({
+                type: 2
+                , title: '编辑'
+                , content: './wqpersons3.aspx?id=' + "<%=GetUsername()%>"
+                , area: ['25%', '100%']
+                , offset: 'rt' //右上角
+                , anim: 5
+                , shadeClose: true
+                , scrollbar: false
+            });
+        }
     </script>
 </body>
 </html>

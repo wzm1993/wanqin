@@ -17,11 +17,15 @@ public partial class ajax_WQAddSchedule : Page_Base
             string mid = Request["mid"] == null ? "" : Request["mid"];
             string processCode = Request["processCode"] == null ? "" : Request["processCode"];
             string heatNum = Request["heatNum"] == null ? "" : Request["heatNum"];
+            string cj = Request["cj"] == null ? "" : Request["cj"];
+            string cx = Request["cx"] == null ? "" : Request["cx"];
             string worker = Request["worker"] == null ? "" : Request["worker"];
             string needNum = Request["needNum"] == null ? "" : Request["needNum"];
+            string bomName = Request["bomName"] == null ? "" : Request["bomName"];
             string processDate = Request["processDate"] == null ? "" : Request["processDate"];
             string endDate = Request["endDate"] == null ? "" : Request["endDate"];
             string username = Request["username"] == null ? "" : Request["username"];
+            string bz = Request["bz"] == null ? "" : Request["bz"];
             string workername = "";
             string productcode = "";
             string inventoryCode = "";
@@ -50,23 +54,18 @@ public partial class ajax_WQAddSchedule : Page_Base
                 DataTable Dt = Gettablebysql2(sql);
                 if (Dt.Rows.Count > 0)
                 {
+                    processCode = BuildNextProcessCode(mid);
+                    AddScheduleRecord(inventoryCode, inventoryName, productcode, bomName, mid, processCode, processDate, heatNum, cj, cx, endDate, workername, worker, bz, needNum, username);
                     response.code = 0;
-                    response.msg = "新增失败,已有该工票号";
-
+                    response.msg = "新增成功";
+                    response.data = BuildNextProcessCode(mid);
                 }
                 else
                 {
-
-                    string sql001 = "insert into T_Schedule (inventoryCode,inventoryName,productCode,productId,processCode,processDate,heatNum,beginDate,endDate,worker,workerID,needNum,createrID,createDate) values ('"+ inventoryCode + "','"+ inventoryName + "','" + productcode + "','" + mid 
-                        + "','" + processCode + "','" + processDate + "','" + heatNum + "','"+DateTime.Now.ToShortDateString()+"','" + endDate + "','" + workername + "','" + worker + "','" + needNum + "','" + username + "','" + DateTime.Now + "'); select @@identity;";
-                    object adds = Addbysqlgetid2(sql001);
+                    AddScheduleRecord(inventoryCode, inventoryName, productcode, bomName, mid, processCode, processDate, heatNum, cj, cx, endDate, workername, worker, bz, needNum, username);
                     response.code = 0;
                     response.msg = "新增成功";
-
-                    string sql2 = "select * from T_Schedule where status = 0 and productId ='" + mid + "'";
-                    DataTable Dt2 = Gettablebysql2(sql2);
-                    string gpnum = "GP" + mid + "-" + (Dt2.Rows.Count + 1).ToString().PadLeft(3, '0');
-                    response.data = gpnum;
+                    response.data = BuildNextProcessCode(mid);
                 }
                 //if (id != "")
                 //{
@@ -107,5 +106,37 @@ public partial class ajax_WQAddSchedule : Page_Base
             response.msg = ex.ToString();
         }
         ResponseWriteJson(response);
+    }
+    private string BuildNextProcessCode(string mid)
+    {
+        string sql = "select * from T_Schedule where status = 0 and productId ='" + mid + "' order by processCode desc";
+        DataTable dt = Gettablebysql2(sql);
+        if (dt.Rows.Count == 0)
+        {
+            return "GP" + mid + "-001";
+        }
+
+        string currentCode = dt.Rows[0]["processCode"].ToString();
+        if (currentCode.Length < 3)
+        {
+            return "GP" + mid + "-001";
+        }
+
+        string lastThreeChars = currentCode.Substring(currentCode.Length - 3);
+        int nextNumber;
+        if (!int.TryParse(lastThreeChars, out nextNumber))
+        {
+            return "GP" + mid + "-001";
+        }
+
+        return "GP" + mid + "-" + (nextNumber + 1).ToString().PadLeft(3, '0');
+    }
+    private void AddScheduleRecord(string inventoryCode, string inventoryName, string productcode, string bomName, string mid, string processCode, string processDate, string heatNum, string cj, string cx, string endDate, string workername, string worker, string bz, string needNum, string username)
+    {
+        string sql = "insert into T_Schedule (inventoryCode,inventoryName,productCode,bomName,productId,processCode,processDate,heatNum,cj,cx,beginDate,endDate,worker,workerID,bz,needNum,createrID,createDate) values ('"
+            + inventoryCode + "','" + inventoryName + "','" + productcode + "','" + bomName + "','" + mid
+            + "','" + processCode + "','" + processDate + "','" + heatNum + "','" + cj + "','" + cx + "','" + DateTime.Now.ToShortDateString()
+            + "','" + endDate + "','" + workername + "','" + worker + "','" + bz + "','" + needNum + "','" + username + "','" + DateTime.Now + "'); select @@identity;";
+        Addbysqlgetid2(sql);
     }
 }

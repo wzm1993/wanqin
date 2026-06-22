@@ -20,7 +20,7 @@ public partial class WQoutsourcematerial2 : Page_Base
         if (string.IsNullOrEmpty(user))
         {
             var response = base.Response;
-            response.Redirect("login.aspx", false);
+            //response.Redirect("login.aspx", false);
         }
         username = user;
         id = Request["id"] == null ? "0" : Request["id"];
@@ -33,7 +33,7 @@ public partial class WQoutsourcematerial2 : Page_Base
                     "left join Department d on a.MDept = d.cDepCode " +
                     "left join SO_SOMain s on a.SoCode = s.cSOCode  where a.MoDId = '" + Dt0.Rows[0]["productId"] + "'";
         Dt = Gettablebysql(sql);
-        string sql2 = "select a.*,b.cInvName,a.BaseQtyD*"+Dt0.Rows[0]["needNum"]+ " as BaseQtyD2 from mom_moallocate a left join Inventory b on a.InvCode = b.cInvCode where a.MoDId = '" + Dt0.Rows[0]["productId"] + "'";
+        string sql2 = "select a.*,b.cInvName,a.BaseQtyN*"+Dt0.Rows[0]["needNum"]+ " as BaseQtyD2,b.cDefWareHouse from mom_moallocate a left join Inventory b on a.InvCode = b.cInvCode where a.MoDId = '" + Dt0.Rows[0]["productId"] + "'";
         Dt2 = Gettablebysql(sql2);
     }
     public DataTable gett0()

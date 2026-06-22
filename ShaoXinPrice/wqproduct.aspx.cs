@@ -22,7 +22,7 @@ public partial class wqproduct : Page_Base
         if (string.IsNullOrEmpty(user))
         {
             var response = base.Response;
-            response.Redirect("login.aspx", false);
+            //response.Redirect("login.aspx", false);
         }
         username = user;
         string sql = "select * from mom_orderdetail where MoDId not in (select distinct productId from [DB_WanQing].[dbo].[T_Schedule] where status = 0 )";

@@ -20,7 +20,7 @@ public partial class ajax_Login : Page_Base
             string password = Request["password"] == null ? "" : Request["password"];
             if (!SqlFilter(username) && !SqlFilter(password))
             {
-                string sql = "Select * from T_Users where state = 0 and username='" + username + "' and userpsd='" + password + "'";
+                string sql = "Select * from T_Users where state = 0 and roleid = 1 and username='" + username + "' and userpsd='" + password + "'";
                 DataTable Dt = Gettablebysql2(sql);
                 if (Dt.Rows.Count < 1)
                 {

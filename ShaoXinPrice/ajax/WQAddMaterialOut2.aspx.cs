@@ -9,11 +9,11 @@ using Newtonsoft.Json;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-
+using System.Xml;
 public partial class ajax_WQAddMaterialOut2 : Page_Base
 {
-    HttpClient client = new HttpClient();
-    protected void Page_Load(object sender, EventArgs e)
+
+    protected async void Page_Load(object sender, EventArgs e)
     {
         MessageResponse response = new MessageResponse();
         try
@@ -37,14 +37,9 @@ public partial class ajax_WQAddMaterialOut2 : Page_Base
             //    response.code = 1;
             //    response.msg = "新增失败,请将数据填写完整";
             //}
-            using (HttpClient client = new HttpClient())
-            {
-                string url = "http://localhost/wqjk/OutBound.asmx/AddOrderOut2?id=" + id; // 替换为你的API URL
-                HttpResponseMessage responses = client.GetAsync(url).Result;
-                var data = responses.Content.ReadAsStringAsync().Result;
-                response.code = 0;
-                response.msg = "出库完成";
-            }
+            rt ss = await LoadDataFromApiAsync(id);
+            response.code = Convert.ToInt32(ss.state);
+            response.msg = ss.ErrorMsg;
         }
         catch (Exception ex)
         {
@@ -53,19 +48,41 @@ public partial class ajax_WQAddMaterialOut2 : Page_Base
         }
         ResponseWriteJson(response);
     }
-    public async Task<string> PostApiDataAsync(string url, HttpContent content)
+    private async Task<rt> LoadDataFromApiAsync(string sid)
     {
-        try
+        rt tt = new rt();
+        using (HttpClient client = new HttpClient())
         {
-            HttpResponseMessage response = await client.PostAsync(url, content);
-            response.EnsureSuccessStatusCode(); // 确保请求成功
-            string responseBody = await response.Content.ReadAsStringAsync();
-            return responseBody;
+            try
+            {
+                // 设置API的URL
+                string url = "http://192.168.0.41/wqjk/OutBound.asmx/AddOrderOut2?id=" + sid;
+                HttpResponseMessage response = await client.GetAsync(url);
+                response.EnsureSuccessStatusCode(); // 确保响应状态码表示成功（200-299）
+                string responseBody = await response.Content.ReadAsStringAsync();
+                XmlDocument xmlDoc = new XmlDocument();
+                xmlDoc.LoadXml(responseBody);
+                XmlNode root = xmlDoc.DocumentElement; // 获取根节点
+                string cleanedXml = root.OuterXml;
+                string modifiedXmlString = root.InnerText;
+                rt dataItem = JsonConvert.DeserializeObject<rt>(modifiedXmlString);
+                tt.state = dataItem.state;
+                tt.ErrorMsg = dataItem.ErrorMsg;
+                return tt;
+            }
+            catch (HttpRequestException ex)
+            {
+                tt.state = "1";
+                tt.ErrorMsg = ex.ToString();
+                return tt;
+            }
+
         }
-        catch (HttpRequestException e)
-        {
-            // 处理异常，例如显示错误消息
-            return null;
-        }
+    }
+
+    public class rt
+    {
+        public string state { get; set; }
+        public string ErrorMsg { get; set; }
     }
 }

@@ -43,9 +43,10 @@
                 </li>
             </ul>
             <ul class="layui-nav layui-layout-right">
-                <li class="layui-nav-item layui-hide layui-show-md-inline-block">tester
+                <li class="layui-nav-item layui-hide layui-show-md-inline-block"><%=GetUsername() %>
                 <dl class="layui-nav-child">
-                    <dd><a href="">退出</a></dd>
+                    <dd><a href="">刷新</a></dd>
+                    <dd><a href="#" onclick="changepsd()">修改密码</a></dd>
                 </dl>
                 </li>
                 <li class="layui-nav-item" lay-header-event="menuRight" lay-unselect>
@@ -61,6 +62,8 @@
                 <!-- 左侧导航区域（可配合layui已有的垂直导航） -->
                 <ul class="layui-nav layui-nav-tree" lay-filter="test">
                     <li class="layui-nav-item"><a href="wqindex.aspx">主页</a></li>
+                    <li class="layui-nav-item"><a href="wqpersons.aspx" target="_blank">人员管理</a></li>
+                    <li class="layui-nav-item"><a href="login2.aspx" target="_blank">报工台</a></li>
                     <li class="layui-nav-item"><a href="wqsale.aspx">销售管理</a></li>
                     <li class="layui-nav-item">
                         <a class="" href="javascript:;">生产管理</a>
@@ -69,6 +72,8 @@
                             <dd><a href="wqdispatch.aspx">派工管理</a></dd>
                             <dd><a href="wqreportwork.aspx">报工管理</a></dd>
                             <dd><a href="wqprice.aspx">工序价格</a></dd>
+                            <dd><a href="report8.aspx">生产日报表</a></dd>
+                            <dd><a href="report9.aspx">不良件登记表</a></dd>
                         </dl>
                     </li>
                     <li class="layui-nav-item">
@@ -127,7 +132,18 @@
             });
 
         });
-        
+        function changepsd() {
+            layer.open({
+                type: 2
+                , title: '编辑'
+                , content: './wqpersons3.aspx?id=' + "<%=GetUsername()%>"
+                , area: ['25%', '100%']
+                , offset: 'rt' //右上角
+                , anim: 5
+                , shadeClose: true
+                , scrollbar: false
+            });
+        }
     </script>
 </body>
 </html>

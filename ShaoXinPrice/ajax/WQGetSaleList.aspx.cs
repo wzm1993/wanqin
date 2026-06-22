@@ -78,6 +78,26 @@ public partial class ajax_WQGetSaleList : Page_Base
             JsonSerializerSettings jsSettings = new JsonSerializerSettings();
             jsSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
             Dt = getOnePageTable(Dt, page, limit);
+            Dt.Columns["uid"].ReadOnly = false;
+            string sql2 = "select ID,cSOCode from SO_SoMain";
+            DataTable Dt2 = Gettablebysql(sql2);
+            Dictionary<string, string> clist = new Dictionary<string, string>();
+            foreach (DataRow item in Dt2.Rows)
+            {
+                clist[item["ID"].ToString()] = item["cSOCode"].ToString();
+            }
+            foreach (DataRow item in Dt.Rows)
+            {
+                string ccode = "";
+                if (clist.TryGetValue(item["uid"].ToString(), out ccode))
+                {
+                    item["uid"] = ccode;
+                }
+                else
+                {
+                    item["uid"] = "";
+                }
+            }
             response.data = JsonConvert.SerializeObject(Dt, jsSettings);
             response.code = 0;
             response.msg = "获取成功";

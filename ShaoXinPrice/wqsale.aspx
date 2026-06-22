@@ -44,10 +44,11 @@
                 </li>
             </ul>
             <ul class="layui-nav layui-layout-right">
-                <li class="layui-nav-item layui-hide layui-show-md-inline-block">tester
-                <%--<dl class="layui-nav-child">
-                    <dd><a href="">退出</a></dd>
-                </dl>--%>
+                <li class="layui-nav-item layui-hide layui-show-md-inline-block"><%=GetUsername() %>
+                <dl class="layui-nav-child">
+                        <dd><a href="">刷新</a></dd>
+                        <dd><a href="#" onclick="changepsd()">修改密码</a></dd>
+                    </dl>
                 </li>
                 <li class="layui-nav-item" lay-header-event="menuRight" lay-unselect>
                     <a href="login.aspx">
@@ -62,6 +63,8 @@
                 <!-- 左侧导航区域（可配合layui已有的垂直导航） -->
                 <ul class="layui-nav layui-nav-tree" lay-filter="test">
                     <li class="layui-nav-item"><a href="wqindex.aspx">主页</a></li>
+                    <li class="layui-nav-item"><a href="wqpersons.aspx" target="_blank">人员管理</a></li>
+                    <li class="layui-nav-item"><a href="login2.aspx" target="_blank">报工台</a></li>
                     <li class="layui-nav-item"><a href="wqsale.aspx">销售管理</a></li>
                     <li class="layui-nav-item">
                         <a class="" href="javascript:;">生产管理</a>
@@ -70,6 +73,8 @@
                             <dd><a href="wqdispatch.aspx">派工管理</a></dd>
                             <dd><a href="wqreportwork.aspx">报工管理</a></dd>
                             <dd><a href="wqprice.aspx">工序价格</a></dd>
+                            <dd><a href="report8.aspx">生产日报表</a></dd>
+                            <dd><a href="report9.aspx">不良件登记表</a></dd>
                         </dl>
                     </li>
                     <li class="layui-nav-item">
@@ -111,13 +116,13 @@
                         <div class="layui-inline">
                             <label class="layui-form-label">客户名称</label>
                             <div class="layui-input-inline">
-                                <input type="tel" name="customer" id="customer" lay-verify="url" autocomplete="off" class="layui-input">
+                                <input type="text" name="customer" id="customer" lay-verify="" autocomplete="off" class="layui-input">
                             </div>
                         </div>
                         <div class="layui-inline">
                             <label class="layui-form-label">备注</label>
                             <div class="layui-input-inline">
-                                <input type="tel" name="remark" id="remark" lay-verify="url" autocomplete="off" class="layui-input">
+                                <input type="text" name="remark" id="remark" lay-verify="" autocomplete="off" class="layui-input">
                             </div>
                         </div>
                     </div>
@@ -280,7 +285,7 @@
                     { field: "saleType", title: "销售类型", width: 220, align: "center" },
                     { field: "payType", title: "支付方式", width: 220, align: "center" },
                     { field: "department", title: "销售部门", width: 220, align: "center" },
-                    
+                    { field: "uid", title: "U8销售订单号", width: 220, align: "center" },
                     { field: "remark", title: "备注", width: 120, align: "center" },
                     //{ field: "status2", title: "状态", align: "center" },
                     { title: "操作", align: "center", width: 120, toolbar: '#toolbar' },
@@ -332,13 +337,12 @@
                 var tr = $this.parents('tr');
                 var trIndex = tr.data('index');
                 if (layEvent === 'del') { //删除
-
                     layer.confirm('真的删除行么', function (index) {
-                        obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
                         layer.close(index);
-                        $.post("ajax/WQDeleteSale.aspx", { id: data.id}, function (data) {
+                        $.post("ajax/WQDeleteSale.aspx", { id: data.id }, function (data) {
                             if (data.code == "0") {
                                 layer.msg(data.msg);
+                                 obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
                             } else {
                                 layer.msg(data.msg);
                             }
@@ -348,12 +352,19 @@
                 }
                 if (layEvent == 'upload') {
                     $.post("ajax/WQAddSaleOrder.aspx", { id: data.id }, function (data) {
-                            if (data.code == "0") {
-                                layer.msg(data.msg);
-                            } else {
-                                layer.msg(data.msg);
-                            }
-                        });
+                        if (data.code == "0") {
+                            layer.msg(data.msg);
+                        } else {
+                            layer.msg(data.msg);
+                        }
+                    });
+                    //$.post("ajax/WQAddSaleOrder.aspx", { id: data.id}, function (data) {
+                    //        if (data.state == "0") {
+                    //            layer.msg(data.ErrorMsg);
+                    //        } else {
+                    //            layer.msg(data.ErrorMsg);
+                    //        }
+                    //    });
                     //var data = obj.data; // 获得当前行数据
                     //if (obj.event === 'expand') {
                     //    // 展开逻辑
@@ -384,36 +395,36 @@
                     tr.after(_html.join('\n'));
                     // 渲染table
                     $.ajax({
-                type: "post",
-                url: "ajax/WQGetSaleDetail.aspx",
-                data: { salecode: data.saleCode },
-                dataType: "json",
+                        type: "post",
+                        url: "ajax/WQGetSaleDetail.aspx",
+                        data: { salecode: data.saleCode },
+                        dataType: "json",
                         success: function (data) {
-                    table.render({
-                        elem: '#' + tableId,
-                        data: eval(data.data),
-                        //url: 'ajax/WQGetSaleDetail.aspx',
-                        //where: { salecode: data.saleCode},
-                        cols: [[
-                            { field: "inventoryCode", title: "存货编号", width: 120, align: "center" },
-                            { field: "inventoryName", title: "存货名称", width: 120, align: "center" },
-                            { field: "spec", title: "项目等级", width: 120, align: "center" },
-                            { field: "quantity", title: "数量", width: 120, align: "center" },
-                            { field: "unit", title: "计量单位", width: 120, align: "center" },
-                            { field: "price", title: "不含税单价", width: 120, align: "center" },
-                            { field: "taxprice", title: "含税单价", width: 120, align: "center" },
-                            { field: "tax", title: "税率", width: 120, align: "center" },
-                            { field: "amount", title: "不含税金额", width: 120, align: "center" },
-                            { field: "taxamount", title: "含税金额", width: 120, align: "center" },
-                            { field: "taxamounts", title: "税额", width: 120, align: "center" },
-                            { field: "completeDate", title: "预完工日期", width: 150, align: "center" },
-                            { field: "sendDate", title: "预发货日期", width: 150, align: "center" },
-                        ]],
+                            table.render({
+                                elem: '#' + tableId,
+                                data: eval(data.data),
+                                //url: 'ajax/WQGetSaleDetail.aspx',
+                                //where: { salecode: data.saleCode},
+                                cols: [[
+                                    { field: "inventoryCode", title: "存货编号", width: 120, align: "center" },
+                                    { field: "inventoryName", title: "存货名称", width: 120, align: "center" },
+                                    { field: "spec", title: "牌号", width: 120, align: "center" },
+                                    { field: "quantity", title: "数量", width: 120, align: "center" },
+                                    { field: "unit", title: "计量单位", width: 120, align: "center" },
+                                    { field: "price", title: "不含税单价", width: 120, align: "center" },
+                                    { field: "taxprice", title: "含税单价", width: 120, align: "center" },
+                                    { field: "tax", title: "税率", width: 120, align: "center" },
+                                    { field: "amount", title: "不含税金额", width: 120, align: "center" },
+                                    { field: "taxamount", title: "含税金额", width: 120, align: "center" },
+                                    { field: "taxamounts", title: "税额", width: 120, align: "center" },
+                                    { field: "completeDate", title: "预完工日期", width: 150, align: "center" },
+                                    { field: "sendDate", title: "预发货日期", width: 150, align: "center" },
+                                ]],
 
+                            });
+                        }
                     });
-                }
-            });
-                    
+
                     // $(window).resize();
 
                 }
@@ -732,6 +743,7 @@
                 var tableId = "titles";
                 if (layEvent === 'download') {
                     window.open("./images/万青销售导入模板.xlsx");
+                    //window.open("./images/app-debug.apk");
                 }
                 if (layEvent === 'upload') {
 
@@ -835,14 +847,14 @@
                 success: function (data) {
                     layui.layer.closeAll();
                     if (data.code == "0") {
-                        alert(data.msg);
+                        layer.msg(data.msg);
                         var table = layui.table;
-                table.reload('titles', {
-                    url: 'ajax/WQGetSaleList.aspx',
-                    page: {
-                        curr: 1
-                    }, where: { salecode: "", customer: "", startDate: "", endDate: "", remark: "" }
-                })
+                        table.reload('titles', {
+                            url: 'ajax/WQGetSaleList.aspx',
+                            page: {
+                                curr: 1
+                            }, where: { salecode: "", customer: "", startDate: "", endDate: "", remark: "" }
+                        })
                     } else {
                         var r = confirm(data.msg);
                         if (r == true) {
@@ -859,6 +871,18 @@
                 error: function (data) {
                     alert(data.msg);
                 }
+            });
+        }
+        function changepsd() {
+            layer.open({
+                type: 2
+                , title: '编辑'
+                , content: './wqpersons3.aspx?id=' + "<%=GetUsername()%>"
+                , area: ['25%', '100%']
+                , offset: 'rt' //右上角
+                , anim: 5
+                , shadeClose: true
+                , scrollbar: false
             });
         }
     </script>

@@ -18,7 +18,7 @@ public partial class wqpersonreport : Page_Base
         if (string.IsNullOrEmpty(user))
         {
             var response = base.Response;
-            response.Redirect("login.aspx", false);
+            //response.Redirect("login.aspx", false);
         }
         username = user;
         string id = Request["id"] == null ? "0" : Request["id"];

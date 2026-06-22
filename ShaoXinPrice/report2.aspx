@@ -27,7 +27,7 @@
 </head>
 <body class="bg06">
 		<header class="header">
-			<h3>生产看板</h3>
+			<h3>割料生产看板</h3>
 		</header>
 		<div >
             <%--<input id="dates" style="position: fixed;right:0;background-color:transparent;"/>--%>
@@ -156,7 +156,7 @@
                     dataType: 'json',
                     type: 'post',
                     data: {
-                        
+                        ptype:"割料"
                     },
                     success: function (data) {
                         var str = '';
@@ -182,11 +182,10 @@
                                     { field: "MoCode", title: "生产订单号", align: "center",  align: 'center' },
                                     { field: "InvCode", title: "存货编码", align: "center",  align: 'center' },
                                     { field: "InvName", title: "存货名称", align: "center",  align: 'center' },
-                                    { field: "InvStd", title: "规格型号", align: "center",  align: 'center' },
-                                    { field: "heatNum", title: "牌号", align: "center",  align: 'center' },
-                                    { field: "heatNum", title: "炉号", align: "center",  align: 'center' },
-                                    { field: "MakeDates", title: "开工日期", align: "center", align: 'center' },
-                                    { field: "DueDates", title: "完工日期", align: "center", align: 'center' },
+                                    { field: "Free1", title: "牌号", align: "center",  align: 'center' },
+                                    { field: "heatNum", title: "批号", align: "center",  align: 'center' },
+                                    //{ field: "StartDates", title: "开工日期", align: "center", align: 'center' },
+                                    //{ field: "DueDates", title: "完工日期", align: "center", align: 'center' },
                                     { field: "Qty", title: "计划量", align: "center", align: 'center' },
                                     { field: "hasdo", title: "已完成量", align: "center", align: 'center' },
                                     { field: "needdo", title: "未完成量", align: "center", align: 'center' },

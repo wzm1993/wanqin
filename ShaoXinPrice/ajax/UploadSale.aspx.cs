@@ -333,18 +333,29 @@ public partial class ajax_UploadSale : Page_Base
                                 ResponseWriteJson(response);
                             }
                         }
-                        #endregion
-                        //userName string sql4 = "update WZM_Price set status = 1 where customerID='" + excellist[i].客户名称 + "' and inventoryID='" + excellist[i].存货分类编码 + "' and typeID='" + excellist[i].价格类型 + "' and specID='" + excellist[i].型号 + "'";
+                    #endregion
+                    string sqlhas = "select * from T_SaleOrder where status = 0 and saleCode ='"+ excellist[i].销售订单号 + "'";
+                    DataTable Dthas = Gettablebysql2(sqlhas);
+                    if (Dthas.Rows.Count > 0)
+                    {
+                        response.code = 1;
+                        response.msg = "保存失败，已有"+ excellist[i].销售订单号;
+                        ResponseWriteJson(response);
+                    }
+                    else {
                         string sql5 = "INSERT INTO T_SaleOrder(saleCode,saleDate,customer,business,saleType,payType,department,saler,exchange,price,taxprice,amount,taxamount,quantity,currency," +
-                            "tax,taxamounts,completeDate ,sendDate,inventoryCode,inventoryName,spec,unit,remark,createrID,createDate) VALUES ('"+ excellist[i].销售订单号 + "','" + excellist[i].订单日期 + "','" + excellist[i].客户 
-                            + "','" + excellist[i].业务类型 + "','" + excellist[i].销售类型 + "','" + excellist[i].付款条件 + "','" + excellist[i].销售部门 + "','" + excellist[i].业务员 + "','" + excellist[i].汇率 + "','" 
-                            + excellist[i].单价 + "','" + excellist[i].含税单价 + "','" + excellist[i].金额 + "','" + excellist[i].含税金额 + "','" + excellist[i].数量 + "','" + excellist[i].币种 + "','" + excellist[i].税率 
-                            + "','" + excellist[i].税额 + "','" + excellist[i].预完工日期 + "','" + excellist[i].预发货日期 + "','" + excellist[i].存货编码 + "','" + excellist[i].存货名称 + "','" + excellist[i].项目等级 
+                            "tax,taxamounts,completeDate ,sendDate,inventoryCode,inventoryName,spec,unit,remark,createrID,createDate) VALUES ('" + excellist[i].销售订单号 + "','" + excellist[i].订单日期 + "','" + excellist[i].客户
+                            + "','" + excellist[i].业务类型 + "','" + excellist[i].销售类型 + "','" + excellist[i].付款条件 + "','" + excellist[i].销售部门 + "','" + excellist[i].业务员 + "','" + excellist[i].汇率 + "','"
+                            + excellist[i].单价 + "','" + excellist[i].含税单价 + "','" + excellist[i].金额 + "','" + excellist[i].含税金额 + "','" + excellist[i].数量 + "','" + excellist[i].币种 + "','" + excellist[i].税率
+                            + "','" + excellist[i].税额 + "','" + excellist[i].预完工日期 + "','" + excellist[i].预发货日期 + "','" + excellist[i].存货编码 + "','" + excellist[i].存货名称 + "','" + excellist[i].项目等级
                             + "','" + excellist[i].计量单位 + "','" + excellist[i].备注 + "','" + userName + "','" + DateTime.Now.ToShortDateString() + "'); select @@identity; ";
                         //cmd4.CommandText = sql4;
                         //int count = Convert.ToInt32(cmd4.ExecuteScalar());
                         cmd5.CommandText = sql5;
                         int count2 = Convert.ToInt32(cmd5.ExecuteScalar());
+                    }
+                    //userName string sql4 = "update WZM_Price set status = 1 where customerID='" + excellist[i].客户名称 + "' and inventoryID='" + excellist[i].存货分类编码 + "' and typeID='" + excellist[i].价格类型 + "' and specID='" + excellist[i].型号 + "'";
+                    
                     //}
                     //catch (Exception exp)
                     //{

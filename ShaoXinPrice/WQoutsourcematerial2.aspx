@@ -1,4 +1,5 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="WQoutsourcematerial2.aspx.cs" Inherits="WQoutsourcematerial2" %>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -35,11 +36,11 @@
 <body>
 
     <div class="layui-layout layui-layout-admin">
-        
 
-        <div class="layui-body" style="top:0px;left:10px;">
+
+        <div class="layui-body" style="top: 0px; left: 10px;">
             <form class="layui-form" action="">
-                <input type="text" name="mid" hidden="hidden" value="<%=getid() %>"/>
+                <input type="text" name="mid" hidden="hidden" value="<%=getid() %>" />
                 <div style="padding: 15px;">
                     <div class="layui-form-item">
                         <div class="layui-inline">
@@ -49,7 +50,7 @@
                             </div>
                         </div>
                         <div class="layui-inline">
-                            <label class="layui-form-label">委外订单号</label>
+                            <label class="layui-form-label">生产订单号</label>
                             <div class="layui-input-inline">
                                 <input type="text" name="" lay-verify="" autocomplete="off" class="layui-input" value="<% =gett().Rows[0]["MoCode"]%>" readonly="readonly">
                             </div>
@@ -69,45 +70,94 @@
                         <div class="layui-inline">
                             <label class="layui-form-label">转换比</label>
                             <div class="layui-input-inline">
-                                <input type="number" name="changenum" lay-verify="" autocomplete="off" class="layui-input" value="<% =gett2().Rows[0]["BaseQtyD"]%>" readonly="readonly">
+                                <input type="number" name="changenum" id="changenum" lay-verify="" autocomplete="off" class="layui-input" value="<% =gett2().Rows[0]["BaseQtyN"]%>" readonly="readonly">
                             </div>
                         </div>
                         <div class="layui-inline">
-                            <label class="layui-form-label">项目等级</label>
+                            <label class="layui-form-label">牌号</label>
                             <div class="layui-input-inline">
                                 <input type="text" name="free1" lay-verify="" autocomplete="off" class="layui-input" value="<% =gett2().Rows[0]["Free1"]%>" readonly="readonly">
                             </div>
                         </div>
                         <div class="layui-inline">
-                            <label class="layui-form-label">领用人</label>
+                            <label class="layui-form-label">厂家</label>
                             <div class="layui-input-inline">
-                                <select class="layui-input" name="worker" id="worker" style="-webkit-appearance: auto;" lay-filter="IFilter" lay-verify="" lay-search>
+                                <select class="layui-input" name="cj" id="cj" style="-webkit-appearance: auto;" lay-filter="IFilter4" lay-verify="" lay-search>
                                     <option value="" selected="">------请选择------</option>
                                 </select>
                             </div>
                         </div>
                         <div class="layui-inline">
-                            <label class="layui-form-label">领用数量</label>
+                            <label class="layui-form-label">领用人</label>
                             <div class="layui-input-inline">
-                                <input type="number" name="quantity" lay-verify="" autocomplete="off" class="layui-input" value="<%=gett2().Rows[0]["BaseQtyD"] %>">
+                                <select class="layui-input" name="worker" id="worker" style="-webkit-appearance: auto;" lay-filter="IFilter3" lay-verify="required" lay-search>
+                                    <option value="" selected="">------请选择------</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">订单总量</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="quantity2" id="quantity2" lay-verify="required" autocomplete="off" class="layui-input" value="<%=gett().Rows[0]["Qty"] %>" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">应领总量</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="quantity3" id="quantity3" lay-verify="required" autocomplete="off" class="layui-input" value="<%=Convert.ToDecimal(gett().Rows[0]["Qty"].ToString()) *Convert.ToDecimal(gett2().Rows[0]["BaseQtyN"].ToString())   %>" readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">实际生产</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="quantity4" id="quantity4" lay-verify="" autocomplete="off" class="layui-input" value="<%=gett0().Rows[0]["needNum"] %>">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">实际领用</label>
+                            <div class="layui-input-inline">
+                                <input type="number" name="quantity" id="quantity" lay-verify="required" autocomplete="off" class="layui-input" value="<%=gett2().Rows[0]["BaseQtyD2"] %>">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">仓库</label>
+                            <div class="layui-input-inline">
+                                <select class="layui-input" name="warehouse" id="warehouse" style="-webkit-appearance: auto;" lay-filter="IFilter3" lay-verify="required" lay-search>
+                                    <option value="" selected="">------请选择------</option>
+                                </select>
                             </div>
                         </div>
                         <div class="layui-inline">
                             <label class="layui-form-label">批次号</label>
                             <div class="layui-input-inline">
-                                <select class="layui-input" name="batch" id="batch" style="-webkit-appearance: auto;" lay-filter="IFilter" lay-verify="" lay-search>
+                                <select class="layui-input" name="batch" id="batch" style="-webkit-appearance: auto;" lay-filter="IFilter" lay-verify="required" lay-search>
+                                    <option value="" selected="">------请选择------</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="layui-inline">
+                            <label class="layui-form-label">货位</label>
+                            <div class="layui-input-inline">
+                                <select class="layui-input" name="lot" id="lot" style="-webkit-appearance: auto;" lay-filter="IFilter2" lay-verify="required" lay-search>
                                     <option value="" selected="">------请选择------</option>
                                 </select>
                             </div>
                         </div>
                         <div class="layui-inline">
-                            <label class="layui-form-label">领用日期</label>
+                            <label class="layui-form-label">现存量</label>
                             <div class="layui-input-inline">
-                                <input type="text" name="outDate" id="outDate" lay-verify="" autocomplete="off" class="layui-input" >
+                                <input type="number" name="quantity5" id="quantity5" lay-verify="" autocomplete="off" class="layui-input" value="" readonly="readonly">
                             </div>
                         </div>
-                         <div class="layui-inline">
-                             <label class="layui-form-label"></label>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">领用日期</label>
+                            <div class="layui-input-inline">
+                                <input type="text" name="outDate" id="outDate" lay-verify="required" autocomplete="off" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label"></label>
                             <button type="submit" class="layui-btn" lay-submit="" lay-filter="demo1">添加</button>
                         </div>
                     </div>
@@ -118,8 +168,8 @@
     </div>
     <script type="text/html" id="toolbar">
         <div class="layui-btn-container">
-            
-            <button class="layui-btn layui-btn-danger layui-btn-xs deletebtn" lay-event="del" style="display: none;">删除记录</button>
+
+            <button class="layui-btn layui-btn-danger layui-btn-xs deletebtn" lay-event="del">删除记录</button>
         </div>
     </script>
 
@@ -128,24 +178,89 @@
     <script src="js/excel.js" charset="utf-8"></script>
     <script>
         getCustomer();
+        getwarehouse();
         getbatch();
-        layui.use(['form','table', 'laypage', 'laydate'], function () {
+        getcj();
+        $("#quantity2").val(parseFloat("<%=gett().Rows[0]["Qty"] %>"));
+        $("#quantity3").val(parseFloat("<%=Convert.ToDecimal(gett().Rows[0]["Qty"].ToString()) *Convert.ToDecimal(gett2().Rows[0]["BaseQtyN"].ToString())   %>"));
+        $("#quantity4").val(parseFloat("<%=gett0().Rows[0]["needNum"] %>"));
+        $("#quantity").val(parseFloat("<%=gett2().Rows[0]["BaseQtyD2"] %>"));
+        layui.use(['form', 'table', 'laypage', 'laydate', 'jquery'], function () {
+            var $ = layui.jquery;
+            $('#quantity4').on('change', function () {
+                $('#quantity').val(this.value * "<% =gett2().Rows[0]["BaseQtyN"]%>");
+            });
             var laydate = layui.laydate;
 
             laydate.render({
                 elem: '#outDate',
-                value: new Date(), 
+                value: new Date(),
                 format: 'yyyy-MM-dd'
             });
 
             var form = layui.form
                 , layer = layui.layer
                 , layedit = layui.layedit;
+            form.on('select(IFilter)', function (data) {
+                var value = data.value; // 获取选中的值
+                $.ajax({
+                    url: "ajax/WQGetlot2.aspx?batch=" + value + "&id=" +<%=getid()%>+"&cwh=" + $("#warehouse").val(),
+                    dataType: 'json',
+                    contentType: "application/json;charset=UTF-8",
+                    type: 'post',
+                    success: function (data) {
+                        var datas = eval(data.data);
+                        $("#lot").empty();//清空下拉框的值
+                        $('#lot').append(new Option("", ""));
+                        $.each(datas, function (index, item) {
+                            $('#lot').append(new Option(item.cPosName, item.cPosCode));// 下拉菜单里添加元素
+                        });
+                        layui.form.render("select");//重新渲染 固定写法
+                    }
+                });
+
+            });
+            form.on('select(IFilter2)', function (data) {
+                var value = data.value; // 获取选中的值
+                console.log($("#cj").val());
+                $.ajax({
+                    url: "ajax/WQGetlotquantity.aspx?type=sc&cj="+$("#cj").val()+"&batch=" + $("#batch").val() + "&id=" +<%=getid()%>+"&cwh=" + $("#warehouse").val()+"&lot="+value,
+                    dataType: 'json',
+                    contentType: "application/json",
+                    type: 'post',
+                    success: function (data) {
+                        var datas = eval(data.data);
+                        $("#quantity5").val(datas[0]["iQuantity"]);
+                    }
+                });
+
+            });
+            form.on('select(IFilter4)', function (data) {
+                var value = data.value; // 获取选中的值
+                $.ajax({
+                url: "ajax/WQGetbatch2.aspx?id=" +<%=getid()%>+"&cj="+value,
+                dataType: 'json',
+                contentType: "application/json",
+                type: 'post',
+                success: function (data) {
+                    var datas = eval(data.data);
+                    $("#batch").empty();//清空下拉框的值
+                    $('#batch').append(new Option("", ""));
+                    $.each(datas, function (index, item) {
+                        $('#batch').append(new Option(item.cBatch, item.cBatch));// 下拉菜单里添加元素
+                    });
+                    layui.form.render("select");//重新渲染 固定写法
+                }
+            });
+
+            });
             form.on('submit(demo1)', function (data) {
+                layer.load();
                 data.field.username = "<%=GetUsername()%>";
                 data.field.outtype = "生产";
                 console.log(data.field);
                 $.post("ajax/WQAddOut.aspx", data.field, function (data) {
+                    layer.closeAll();
                     if (data.code == "0") {
                         layer.msg(data.msg);
                         var table = layui.table;
@@ -153,7 +268,7 @@
                             url: 'ajax/WQGetOutList.aspx',
                             page: {
                                 curr: 1
-                            }, where: { id: "<%=getid() %>",type:"生产" }
+                            }, where: { id: "<%=getid() %>", type: "生产" }
                         });
                         //var index = parent.layer.getFrameIndex(window.name); //获取当前窗口的name
                         //parent.layer.close(index);//关闭窗口
@@ -172,7 +287,7 @@
                 elem: "#titles",
                 //data: eval(data.data),
                 url: 'ajax/WQGetOutList.aspx',
-                where: { id: "<%=getid() %>",type:"生产"},
+                where: { id: "<%=getid() %>", type: "生产" },
                 page: true,
                 title: '已选择的生产确认单',
                 toolbar: '#toolbars',
@@ -184,12 +299,16 @@
                 cols: [[
                     { type: "checkbox", fixed: 'left', width: 40 },
                     { type: 'numbers', title: '序号', width: 40, fixed: 'left' },
-                    { field: "invcode", title: "材料编号", align: "center" },
-                    { field: "invname", title: "材料名称", align: "center" },
-                    { field: "cfree1", title: "项目等级", align: "center" },
-                    { field: "quantity", title: "领用数量", align: "center" },
-                    { field: "worker", title: "领用人", align: "center" },
-                    { field: "outdate", title: "领用日期", align: "center" },
+                    { field: "invcode", title: "材料编号", width: 150, align: "center" },
+                    { field: "invname", title: "材料名称", width: 100, align: "center" },
+                    { field: "cfree1", title: "牌号", width: 150, align: "center" },
+                    { field: "cj", title: "厂家", width: 150, align: "center" },
+                    { field: "batch", title: "批号", width: 150, align: "center" },
+                    { field: "quantity2", title: "实际生产", width: 100, align: "center" },
+                    { field: "quantity", title: "实际领用", width: 100, align: "center" },
+                    { field: "worker", title: "领用人", width: 100, align: "center" },
+                    { field: "outdate", title: "领用日期", width: 120, align: "center" },
+                    { field: "uid", title: "材料出库单", width: 120, align: "center" },
                     { title: "操作", align: "center", toolbar: '#toolbar' },
                 ]],
                 parseData: function (res) {
@@ -237,10 +356,11 @@
                 if (layEvent === 'del') { //删除
 
                     layer.confirm('真的删除行么', function (index) {
-                        obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
+
                         layer.close(index);
                         $.post("ajax/WQDeleteOut.aspx", { id: data.id }, function (data) {
                             if (data.code == "0") {
+                                obj.del(); //删除对应行（tr）的DOM结构，并更新缓存
                                 layer.msg(data.msg);
                             } else {
                                 layer.msg(data.msg);
@@ -252,308 +372,7 @@
                 if (layEvent == 'update') {
                     window.open("ProductionUpdate.aspx?id=" + data.id);
                 }
-                if (layEvent === 'print') {
 
-                    console.log("begin");
-                    $.ajax({
-                        type: "post",
-                        url: "ajax/GetOrderProduct.aspx",
-                        data: { plist: data.id },
-                        dataType: "json",
-                        success: function (data) {
-
-                            var datas = eval(data.data);
-                            console.log(datas);
-                            //for (var i = 0; i < datas.length; i++) {
-                            LODOP.PRINT_INITA(1, 0, '210mm', '297mm', "合同审批流转单");
-                            LODOP.SET_PRINT_PAGESIZE(1, 0, 0, "A4");
-                            //LODOP.ADD_PRINT_TEXT("5mm", "10mm", "20mm", "10mm", "附表1");
-                            //LODOP.ADD_PRINT_IMAGE("5mm", "10mm", "20mm", "10mm", "<img border='0' src='images/kd.png' style='width:20mm;height:10mm;'/>");
-                            //LODOP.ADD_PRINT_TEXT("5mm", "70mm", "60mm", "10mm", "浙江凯德化工有限公司");
-                            //LODOP.SET_PRINT_STYLEA(0, "FontSize", 15);
-                            //LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            //LODOP.SET_PRINT_STYLEA(0, "Bold", 1);
-                            LODOP.ADD_PRINT_TEXT("5mm", "70mm", "60mm", "10mm", "生产确认单（指导书）");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 15);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.SET_PRINT_STYLEA(0, "Bold", 1);
-                            LODOP.ADD_PRINT_TEXT("15mm", "10mm", "20mm", "7mm", "工艺单");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 10);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("15mm", "30mm", "160mm", "7mm", datas[0]["pRemark2"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 10);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("5mm", "140mm", "50mm", "7mm", "KD-R-SC-001");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 10);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 3);
-                            //LODOP.ADD_PRINT_TEXT("35mm", "10mm", "180mm", "10mm", "注：参照《KD-C-JS-1308-2022 聚醚LF系列生产工艺单》，执行");
-                            //LODOP.SET_PRINT_STYLEA(0, "FontSize", 12);
-                            //LODOP.SET_PRINT_STYLEA(0, "Alignment", 1);
-                            //竖
-                            var col1 = "35mm";
-                            var col2 = "60mm";
-                            LODOP.ADD_PRINT_LINE("20mm", "10mm", "279mm", "10mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("20mm", "190mm", "279mm", "190mm", 0, 1);
-
-                            LODOP.ADD_PRINT_LINE("20mm", col1, "27mm", col1, 0, 1);
-                            LODOP.ADD_PRINT_LINE("20mm", col2, "27mm", col2, 0, 1);
-                            LODOP.ADD_PRINT_LINE("20mm", "75mm", "27mm", "75mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("20mm", "115mm", "27mm", "115mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("20mm", "135mm", "27mm", "135mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("20mm", "155mm", "27mm", "155mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("20mm", "170mm", "27mm", "170mm", 0, 1);
-
-                            LODOP.ADD_PRINT_LINE("34mm", col1, "48mm", col1, 0, 1);
-                            LODOP.ADD_PRINT_LINE("34mm", col2, "48mm", col2, 0, 1);
-                            LODOP.ADD_PRINT_LINE("34mm", "90mm", "48mm", "90mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("34mm", "110mm", "48mm", "110mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("34mm", "135mm", "48mm", "135mm", 0, 1);
-                            //LODOP.ADD_PRINT_LINE("41mm", "170mm", "48mm", "170mm", 0, 1);
-
-                            LODOP.ADD_PRINT_LINE("55mm", col1, "132mm", col1, 0, 1);
-                            LODOP.ADD_PRINT_LINE("55mm", "55mm", "132mm", "55mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("48mm", "75mm", "139mm", "75mm", 0, 1);
-
-                            LODOP.ADD_PRINT_LINE("139mm", col1, "279mm", col1, 0, 1);
-                            LODOP.ADD_PRINT_LINE("139mm", "55mm", "181mm", "55mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("139mm", "75mm", "181mm", "75mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("181mm", "73.75mm", "265mm", "73.75mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("174mm", "95mm", "181mm", "95mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("181mm", "112.5mm", "265mm", "112.5mm", 0, 1);
-                            LODOP.ADD_PRINT_LINE("181mm", "151.25mm", "265mm", "151.25mm", 0, 1);
-                            //横
-                            var height = 7;
-                            for (var h = 0; h < 36; h++) {
-                                if (h > 6 && h < 15) {
-                                    LODOP.ADD_PRINT_LINE(h * height + 20 + "mm", "10mm", h * height + 20 + "mm", "75mm", 0, 1);
-                                } else if (h > 17 && h < 21) {
-                                    LODOP.ADD_PRINT_LINE(h * height + 20 + "mm", "10mm", h * height + 20 + "mm", "75mm", 0, 1);
-                                } else {
-                                    if (h == 6 || h == 15 || h == 16 || h == 17 || h == 21) {
-                                        LODOP.ADD_PRINT_LINE(h * height + 20 + "mm", "10mm", h * height + 20 + "mm", "75mm", 0, 1);
-                                    } else {
-                                        LODOP.ADD_PRINT_LINE(h * height + 20 + "mm", "10mm", h * height + 20 + "mm", "190mm", 0, 1);
-                                    }
-
-                                }
-
-                            }
-                            LODOP.ADD_PRINT_LINE("279mm", "10mm", "279mm", "190mm", 0, 1);
-                            //LODOP.ADD_PRINT_LINE("13mm", "35mm", "13mm", "190mm", 0, 1);
-                            //标题
-                            LODOP.ADD_PRINT_TEXT("22mm", "10mm", "25mm", "7mm", "产品名称");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("22mm", col1, "25mm", "7mm", datas[0]["inventoryName2"]);//名称
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("22mm", col2, "15mm", "7mm", "批号");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("22mm", "75mm", "40mm", "7mm", datas[0]["batch"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("22mm", "115mm", "20mm", "7mm", "反应釜号");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("22mm", "135mm", "20mm", "7mm", datas[0]["fname"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("22mm", "155mm", "15mm", "7mm", "下单人");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("22mm", "170mm", "20mm", "7mm", "");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("29mm", "10mm", "180mm", "7mm", "操作参数");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("36mm", "10mm", "25mm", "7mm", "脱水温度");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("36mm", "35mm", "25mm", "7mm", datas[0]["wetTemp"]);//名称
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("36mm", "60mm", "30mm", "7mm", "鼓泡脱水时间");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("36mm", "90mm", "20mm", "7mm", datas[0]["wetTime"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("36mm", "110mm", "25mm", "7mm", "初始进料压力");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("36mm", "135mm", "55mm", "7mm", datas[0]["stress"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("43mm", "10mm", "25mm", "7mm", "脱气温度");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("43mm", "35mm", "25mm", "7mm", datas[0]["gasTemp"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("43mm", "60mm", "30mm", "7mm", "鼓泡脱气时间");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("43mm", "90mm", "20mm", "7mm", datas[0]["gasTime"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("43mm", "110mm", "25mm", "7mm", "放料温度");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("43mm", "135mm", "55mm", "7mm", datas[0]["pTime"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("50mm", "10mm", "65mm", "7mm", "一、投配料");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("57mm", "10mm", "25mm", "7mm", "原料名称");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("57mm", "35mm", "20mm", "7mm", "数量（kg）");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("57mm", "55mm", "20mm", "7mm", "实投（kg）");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("50mm", "75mm", "115mm", "7mm", "注意事项");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("127mm", "10mm", "25mm", "7mm", "投料合计");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("127mm", "35mm", "20mm", "7mm", datas[0]["sum1"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("134mm", "10mm", "65mm", "7mm", "二、产出");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("169mm", "10mm", "25mm", "7mm", "废弃物合计");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("169mm", "35mm", "20mm", "7mm", datas[0]["sum4"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("176mm", "10mm", "25mm", "7mm", "成品理论产出");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("176mm", "35mm", "20mm", "7mm", datas[0]["sum6"]);
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("176mm", "75mm", "20mm", "7mm", "实际出料量");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            LODOP.ADD_PRINT_TEXT("183mm", "10mm", "25mm", "7mm", "操作过程");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("183mm", "35mm", "38.75mm", "7mm", "时间①");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("183mm", "73.75mm", "38.75mm", "7mm", "时间②");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("183mm", "112.5mm", "38.75mm", "7mm", "操作人");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("183mm", "151.25mm", "38.75mm", "7mm", "确认人");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-
-                            var j = 0;
-                            for (var i = 0; i < datas.length; i++) {
-                                if (datas[i]["sort"] < 10) {
-                                    LODOP.ADD_PRINT_TEXT((64 + 7 * i) + "mm", "10mm", "25mm", "7mm", datas[i]["inventoryName"]);
-                                    LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                                    LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                                    LODOP.ADD_PRINT_TEXT((64 + 7 * i) + "mm", "35mm", "20mm", "7mm", datas[i]["pNum"]);
-                                    LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                                    LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                                    if (datas[i]["sort"] == 1) {
-                                        //LODOP.ADD_PRINT_TEXT("64mm", "92mm", "98mm", "59mm", datas[i]["pRemark"]); document.getElementById("pp").innerHTML
-                                        LODOP.ADD_PRINT_HTM("57mm", "77.5mm", "113mm", "119mm", '<div style="font-size: 11px;">' + datas[i]["pRemark"] + '</div>');
-                                        //LODOP.SET_PRINT_STYLEA(0, "FontSize", 1);
-                                        //LODOP.SET_PRINT_STYLEA(0, "Alignment", 1);
-                                        LODOP.SET_PRINT_MODE("PRINT_PAGE_PERCENT", "Full-Page");
-                                    }
-
-                                }
-                                else if (datas[i]["sort"] > 9 && datas[i]["sort"] < 14) {
-                                    LODOP.ADD_PRINT_TEXT((141 + 7 * j) + "mm", "10mm", "25mm", "7mm", datas[i]["inventoryName"]);
-                                    LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                                    LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                                    LODOP.ADD_PRINT_TEXT((141 + 7 * j) + "mm", "35mm", "20mm", "7mm", datas[i]["pNum"]);
-                                    LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                                    LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                                    //if (datas[i]["sort"] == 10) {
-                                    //    LODOP.ADD_PRINT_TEXT("141mm", "92mm", "98mm", "24mm", datas[i]["pRemark"]);
-                                    //    LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                                    //    LODOP.SET_PRINT_STYLEA(0, "Alignment", 1);
-                                    //}
-
-                                    j++;
-                                }
-                            }
-
-
-
-
-
-
-                            LODOP.ADD_PRINT_TEXT("190mm", "10mm", "25mm", "7mm", "原料确认");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("197mm", "10mm", "25mm", "7mm", "催化剂确认");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("204mm", "10mm", "25mm", "7mm", "氮气置换");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("211mm", "10mm", "25mm", "7mm", "脱水");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("218mm", "10mm", "25mm", "7mm", "开始加料");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("225mm", "10mm", "25mm", "7mm", "加料结束");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("232mm", "10mm", "25mm", "7mm", "熟化结束");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("239mm", "10mm", "25mm", "7mm", "冷却脱气结束");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("246mm", "10mm", "25mm", "7mm", "中和/漂色");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("253mm", "10mm", "25mm", "7mm", "放料/入罐");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("270mm", "10mm", "25mm", "7mm", "备注");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.ADD_PRINT_TEXT("270mm", "40mm", "150mm", "7mm", "");
-                            LODOP.SET_PRINT_STYLEA(0, "FontSize", 9);
-                            LODOP.SET_PRINT_STYLEA(0, "Alignment", 2);
-                            LODOP.NewPage();
-
-                            //}
-
-                            //LODOP.PREVIEW();
-                            LODOP.PRINT_DESIGN();
-                            window.blur();
-                        }
-                    });
-                }
 
             });
             table.on('toolbar(titles)', function (obj) {
@@ -629,6 +448,25 @@
                 //}
             });
         })
+        function getwarehouse() {
+            //检查项目添加到下拉框中
+            $.ajax({
+                url: "ajax/WQGetwarehuose.aspx",
+                dataType: 'json',
+                contentType: "application/json",
+                type: 'post',
+                success: function (data) {
+                    var datas = eval(data.data);
+                    $("#warehouse").empty();//清空下拉框的值
+                    $('#warehouse').append(new Option("", ""));
+                    $.each(datas, function (index, item) {
+                        $('#warehouse').append(new Option(item.cWhName, item.cWhCode));// 下拉菜单里添加元素
+                    });
+                    $("#warehouse").val("<%=gett2().Rows[0]["cDefWareHouse"]%>");
+                    layui.form.render("select");//重新渲染 固定写法
+                }
+            });
+        }
         function getCustomer() {
             //检查项目添加到下拉框中
             $.ajax({
@@ -641,7 +479,7 @@
                     $("#worker").empty();//清空下拉框的值
                     $('#worker').append(new Option("", ""));
                     $.each(datas, function (index, item) {
-                        $('#worker').append(new Option(item.cPersonCode+item.cPersonName, item.cPersonCode));// 下拉菜单里添加元素
+                        $('#worker').append(new Option(item.cPersonCode + item.cPersonName, item.cPersonCode));// 下拉菜单里添加元素
                     });
                     $("#worker").val("<%=gett0().Rows[0]["workerID"]%>");
                     layui.form.render("select");//重新渲染 固定写法
@@ -651,7 +489,7 @@
         function getbatch() {
             //检查项目添加到下拉框中
             $.ajax({
-                url: "ajax/WQGetbatch2.aspx?id ="+<%=getid()%>,
+                url: "ajax/WQGetbatch2.aspx?id=" +<%=getid()%>,
                 dataType: 'json',
                 contentType: "application/json",
                 type: 'post',
@@ -660,8 +498,27 @@
                     $("#batch").empty();//清空下拉框的值
                     $('#batch').append(new Option("", ""));
                     $.each(datas, function (index, item) {
-                        $('#batch').append(new Option(item.cBatch+"--"+item.iQuantity, item.cBatch));// 下拉菜单里添加元素
+                        $('#batch').append(new Option(item.cBatch, item.cBatch));// 下拉菜单里添加元素
                     });
+                    layui.form.render("select");//重新渲染 固定写法
+                }
+            });
+        };
+        function getcj() {
+            //检查项目添加到下拉框中
+            $.ajax({
+                url: "ajax/WQGetCJ.aspx?type=sc&id=" +"<%=gett0().Rows[0]["processCode"]%>",
+                dataType: 'json',
+                contentType: "application/json",
+                type: 'post',
+                success: function (data) {
+                    var datas = eval(data.data);
+                    $("#cj").empty();//清空下拉框的值
+                    $('#cj').append(new Option("", ""));
+                    $.each(datas, function (index, item) {
+                        $('#cj').append(new Option(item.cValue, item.cValue));// 下拉菜单里添加元素
+                    });
+                    $("#cj").val("<%=gett0().Rows[0]["cj"]%>");
                     layui.form.render("select");//重新渲染 固定写法
                 }
             });

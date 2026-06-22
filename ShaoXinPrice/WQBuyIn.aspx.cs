@@ -20,19 +20,26 @@ public partial class WQBuyIn : Page_Base
         if (string.IsNullOrEmpty(user))
         {
             var response = base.Response;
-            response.Redirect("login.aspx", false);
+            //response.Redirect("login.aspx", false);
         }
         username = user;
         id = Request["id"] == null ? "0" : Request["id"];
-        string sql = "select '委外订单' as orderType,b.cCode as MoCode,c.cInvCode,c.cInvName,a.cFree1,b.dDate as modate,a.dStartDate,a.dArriveDate," +
+        string sql = "select '委外订单' as orderType,b.cCode as MoCode,c.cInvCode,c.cInvName,a.cFree1,c.cDefWareHouse,b.dDate as modate,a.dStartDate,a.dArriveDate," +
             "a.iQuantity,s.cCusName,v.cVenName from OM_MODetails a left join OM_MOMain b on a.MOID = b.MOID left join Inventory c on a.cInvCode = c.cInvCode " +
             "left join SO_SOMain s on a.csocode = s.cSOCode left join Vendor v on b.cVenCode = v.cVenCode where a.MODetailsID = '" + id + "'";
         Dt = Gettablebysql(sql);
         string sql2 = "select a.*,b.cInvName from OM_MOMaterials a left join Inventory b on a.cInvCode = b.cInvCode where a.MoDetailsID = '" + id + "'";
         Dt2 = Gettablebysql(sql2);
         string sql3 = "select cBatch from rdrecords11 where iOMoDID = '" + id + "'";
-        DataTable Dt3 = Gettablebysql(sql2);
-        batch = Dt3.Rows[0]["cBatch"].ToString();
+        DataTable Dt3 = Gettablebysql(sql3);
+        if (Dt3.Rows.Count > 0)
+        {
+            batch = Dt3.Rows[0]["cBatch"].ToString();
+        }
+        else {
+            batch = "";
+        }
+        
     }
     public DataTable gett()
     {

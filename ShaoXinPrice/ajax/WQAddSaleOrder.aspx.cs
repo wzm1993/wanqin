@@ -9,69 +9,82 @@ using Newtonsoft.Json;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml;
 
+
+using System.IO;
 public partial class ajax_WQAddSaleOrder : Page_Base
 {
     
-    protected  void Page_Load(object sender, EventArgs e)
+    protected async void Page_Load(object sender, EventArgs e)
     {
         MessageResponse response = new MessageResponse();
+        string rmsg = "";
         try
         {
             string id = Request["id"] == null ? "" : Request["id"];
             string sid = "0";
             string sql = " select * from T_SaleOrder where status = 0 and  id = '" + id + "'";
             DataTable Dt = Gettablebysql2(sql);
+            
             if (Dt.Rows.Count > 0)
             {
                 sid = Dt.Rows[0]["id"].ToString();
-                using (HttpClient client = new HttpClient()) {
-                    string url = "http://localhost/wqjk/saleorder.asmx/AddSaleOrder?id=" + sid; // 替换为你的API URL
-                    HttpResponseMessage responses = client.GetAsync(url).Result;
-                    var data = responses.Content.ReadAsStringAsync().Result;
-                    response.code = 0;
-                    response.msg = data;
+                rt ss = await LoadDataFromApiAsync(sid);
+                response.code = Convert.ToInt32(ss.state);
+                response.msg = ss.ErrorMsg;
+                if (ss.state == "1")
+                {
+                    string sql2 = "delete from T_SaleOrder where id ='" + sid + "'";
+                    int ii = Updatebysqlgetcount2(sql2);
                 }
-
-                    
-                    //HttpContent content = new StringContent("", Encoding.UTF8, "text/plain");
-                    //Task.Run(async () => {
-                    //    string result = await PostApiDataAsync(url, content); // 在后台线程中调用异步方法获取数据
-                    //    if (result != null)
-                    //    {
-                    //        response.code = 1;
-                    //        response.msg = result;
-                    //        //this.Invoke((MethodInvoker)delegate {
-                    //        //    textBox1.Text = result;
-                    //        //    string sqlinsert = "insert into T_Logs (params,status,createDate,msg) values ('调用收款单接口','0','" + DateTime.Now + "','接口同步成功')";
-                    //        //    int adds = Addbysqlgetid(sqlinsert);
-                    //        //}); // 更新UI显示结果，使用Invoke确保在UI线程中执行更新操作。
-                    //    }
-                    //});
-                
             }
-
+            
         }
         catch (Exception ex)
         {
+            rt ss = new rt();
+            ss.state = "1";
+            ss.ErrorMsg = ex.ToString();
             response.code = 1;
             response.msg = ex.ToString();
         }
         ResponseWriteJson(response);
     }
-    //public async Task<string> PostApiDataAsync(string url, HttpContent content)
-    //{
-    //    try
-    //    {
-    //        HttpResponseMessage response = await client.PostAsync(url, content);
-    //        response.EnsureSuccessStatusCode(); // 确保请求成功
-    //        string responseBody = await response.Content.ReadAsStringAsync();
-    //        return responseBody;
-    //    }
-    //    catch (HttpRequestException e)
-    //    {
-    //        // 处理异常，例如显示错误消息
-    //        return null;
-    //    }
-    //}
+    private async Task<rt> LoadDataFromApiAsync(string sid)
+    {
+        rt tt = new rt();
+        using (HttpClient client = new HttpClient())
+        {
+            try
+            {
+                // 设置API的URL
+                string url = "http://192.168.0.41/wqjk/saleorder.asmx/AddSaleOrder?id=" + sid;
+                HttpResponseMessage response = await client.GetAsync(url);
+                response.EnsureSuccessStatusCode(); // 确保响应状态码表示成功（200-299）
+                string responseBody = await response.Content.ReadAsStringAsync();
+                XmlDocument xmlDoc = new XmlDocument();
+                xmlDoc.LoadXml(responseBody);
+                XmlNode root = xmlDoc.DocumentElement; // 获取根节点
+                string cleanedXml = root.OuterXml; 
+                string modifiedXmlString = root.InnerText;
+                rt dataItem = JsonConvert.DeserializeObject<rt>(modifiedXmlString);
+                tt.state = dataItem.state;
+                tt.ErrorMsg = dataItem.ErrorMsg;
+                return tt;
+            }
+            catch (HttpRequestException ex)
+            {
+                tt.state = "1";
+                tt.ErrorMsg = ex.ToString();
+                return tt;
+            }
+            
+        }
+    }
+
+    public class rt {
+        public string state { get; set; }
+        public string ErrorMsg { get; set; }
+    }
 }

@@ -18,11 +18,22 @@ public partial class ajax_WQDeleteOut : Page_Base
             string ID = Request["id"] == null ? "" : Request["id"];
             if ((!string.IsNullOrEmpty(ID)))
             {
-                string sql1 = "update T_Out set status = 1 where id='" + ID + "' ";
-                int Dt1 = Updatebysqlgetcount2(sql1);
+                string sql2 = "select ID,cCode from RdRecord11 where ID in (select uid from [DB_WanQing].[dbo].[T_Out] where id = '" + ID + "')";
+                DataTable Dt2 = Gettablebysql(sql2);
+                if (Dt2.Rows.Count > 0)
+                {
+                    response.code = 1;
+                    response.msg = "删除失败,请先删除U8出库单";
+                }
+                else
+                {
+                    string sql1 = "update T_Out set status = 1 where id='" + ID + "' ";
+                    int Dt1 = Updatebysqlgetcount2(sql1);
 
-                response.code = 0;
-                response.msg = "删除成功";
+                    response.code = 0;
+                    response.msg = "删除成功";
+                }
+                
             }
             else
             {
