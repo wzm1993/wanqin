@@ -231,6 +231,7 @@
     <script src="js/jquery/1.9.1/jquery.min.js" charset="utf-8"></script>
     <script src="js/excel.js" charset="utf-8"></script>
     <script>
+        var aaa = 123;
         //割料 锻造 热处理 粗车 精车
         var spanElement = document.getElementById("span1");
         spanElement.textContent = "<%=GetNum1()%>";
