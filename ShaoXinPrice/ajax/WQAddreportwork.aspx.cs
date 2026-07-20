@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Configuration;
 using System.Data;
 using Newtonsoft.Json;
 using System.Net.Http;
@@ -166,7 +167,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                     //
                     string sql001 = "insert into T_ReprotWork (prodcutID,scheduleID,worker,workerid,classer,lot,batch,workTime,reportNum1,reportNum4,reportNum5,reportNum6,reportNum7,reportNum8,reportNum9,reportDate,createrID,createDate) values ('"
                     + productId + "','" + sid + "','" + workername + "','" + worker + "','" + classer + "','" + lot + "','" + batch + "','" + workTime + "','" + reportNum1 + "','" + reportNum4 + "','"
-                    + reportNum5 + "','" + reportNum6 + "','" + reportNum7 + "','" + reportNum8 + "','" + reportNum9 + "','" + reportDate + "','" + username + "','" + DateTime.Now + "'); select @@identity;";
+                    + reportNum5 + "','" + reportNum6 + "','" + reportNum7 + "','" + reportNum8 + "','" + reportNum9 + "','" + reportDate + "','" + username + "','" + DateTime.Now + "'); select SCOPE_IDENTITY();";
                     object adds = Addbysqlgetid2(sql001);
                     response.code = 0;
                     response.msg = "新增成功";
@@ -175,7 +176,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                     response.msg = ss.ErrorMsg;
                     if (ss.state == "1")
                     {
-                        string sql2 = "delete from T_ReprotWork where id ='" + adds + "'";
+                        string sql2 = "update T_ReprotWork set status = 2 where id ='" + adds + "'";
                         int ii = Updatebysqlgetcount2(sql2);
                     }
                 }
@@ -198,7 +199,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                 else {
                     string sql001 = "insert into T_ReprotWork (prodcutID,scheduleID,worker,workerid,classer,lot,batch,workTime,reportNum1,reportNum4,reportNum5,reportNum6,reportNum7,reportNum8,reportNum9,reportDate,createrID,createDate) values ('"
                     + productId + "','" + sid + "','" + workername + "','" + worker + "','" + classer + "','" + lot + "','" + batch + "','" + workTime + "','" + reportNum1 + "','" + reportNum4 + "','"
-                    + reportNum5 + "','" + reportNum6 + "','" + reportNum7 + "','" + reportNum8 + "','" + reportNum9 + "','" + reportDate + "','" + username + "','" + DateTime.Now + "'); select @@identity;";
+                    + reportNum5 + "','" + reportNum6 + "','" + reportNum7 + "','" + reportNum8 + "','" + reportNum9 + "','" + reportDate + "','" + username + "','" + DateTime.Now + "'); select SCOPE_IDENTITY();";
                     object adds = Addbysqlgetid2(sql001);
                     response.code = 0;
                     response.msg = "新增成功";
@@ -208,7 +209,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                     response.msg = ss.ErrorMsg;
                     if (ss.state == "1")
                     {
-                        string sql2 = "delete from T_ReprotWork where id ='" + adds + "'";
+                        string sql2 = "update T_ReprotWork set status = 2 where id ='" + adds + "'";
                         int ii = Updatebysqlgetcount2(sql2);
                     }
                 }
@@ -483,7 +484,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                         "<head>" +
                         "<row id=\"\" brdflag=\"1\" cvouchtype=\"10\" csysbarcode=\"\" cwhcode=\"" + wcode + "\" ddate=\"" + rtable.Rows[0]["reportDate"] + "\" ccode=\"\" " +
                         "crdcode=\"10202\" cdepcode=\"" + dcode + "\" chandler=\"\" cmaker=\"ding\" cwhname=\"" + wname + "\" cdepname=\"" + dname + "\" crdname=\"自制半成品入库\" csource=\"生产订单\" cbustype=\"成品入库\" " +
-                        "vt_id=\"63\" bisstqc=\"False\" cmpocode=\"" + rtable.Rows[0]["productCode"] + "\" iproorderid=\"" + mtable.Rows[0]["MoId"] + "\" iswfcontrolled=\"0\" ufts=\"\" cmemo=\"" + rtable.Rows[0]["worker"] + "\" " +
+                        "vt_id=\"63\" bisstqc=\"False\" cmpocode=\"" + rtable.Rows[0]["productCode"] + "\" iproorderid=\"" + mtable.Rows[0]["MoId"] + "\" iswfcontrolled=\"0\" ufts=\"\" cmemo=\"报工ID:" + sid + ";" + rtable.Rows[0]["worker"] + "\" " +
                         "dnmaketime=\"" + DateTime.Now + "\" bomfirst=\"0\" chinvsn=\"\" iPrintCount=\"0\" cchecksignflag=\"\" " +
                         "editprop=\"\"/>" +
                         "</head>" +
@@ -494,6 +495,14 @@ public partial class ajax_WQAddreportwork : Page_Base
                         "iordercode=\"" + (mtable.Rows[0]["OrderCode"] == null ? "" : mtable.Rows[0]["OrderCode"].ToString()) + "\" iorderseq=\"" + (mtable.Rows[0]["OrderSeq"] == null ? "" : mtable.Rows[0]["OrderSeq"].ToString()) + "\" bcosting=\"False\" bvmiused=\"False\" iexpiratdatecalcu=\"0\" cbinvsn=\"\" irowno=\"1\" cbsysbarcode=\"\" cPosition=\"" + rtable.Rows[0]["lot"] + "\" iposflag=\"1\" " +
                         "cplanlotcode=\"" + (mtable.Rows[0]["LPlanCode"] == null ? "" : mtable.Rows[0]["LPlanCode"].ToString()) + "\" taskguid=\"\" editprop=\"\"/>" +
                         "</body></voucher><runafter succeed=\"1\" dsc=\"0411处理成功!查询成功！\"/></ufinterface>";
+                    string efErrorMsg = "";
+                    xmlData = AppendEfLoginXml(xmlData, out efErrorMsg);
+                    if (string.IsNullOrEmpty(xmlData))
+                    {
+                        tt.state = "1";
+                        tt.ErrorMsg = efErrorMsg;
+                        return tt;
+                    }
 
 
                     byte[] byteData = Encoding.UTF8.GetBytes(xmlData);
@@ -552,6 +561,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                                 else
                                 {
                                     uid = (string.IsNullOrEmpty(root.Attributes["retid"].Value) ? "" : root.Attributes["retid"].Value);
+                                    Updatebysqlgetcount2("update T_ReprotWork set uid = '" + uid + "' where id = '" + sid + "'");
                                     tt.ErrorMsg = "保存成功";
                                     //string sqlup2 = "update T_Out set uid = '" + (string.IsNullOrEmpty(root.Attributes["retid"].Value) ? "" : root.Attributes["retid"].Value) + "' where id = '" + sid + "'";
                                     //int up2 = Updatebysqlgetcount2(sqlup2);
@@ -584,7 +594,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                         "<head>" +
                         "<row id=\"\" brdflag=\"1\" cvouchtype=\"10\" csysbarcode=\"\" cwhcode=\"" + wcode + "\" ddate=\"" + rtable.Rows[0]["reportDate"] + "\" ccode=\"\" " +
                         "crdcode=\"107\" cdepcode=\"" + dcode + "\" chandler=\"\" cmaker=\"ding\" cwhname=\"废品仓\" cdepname=\"" + dname + "\" crdname=\"责废入库\" csource=\"生产订单\" cbustype=\"成品入库\" " +
-                        "vt_id=\"63\" bisstqc=\"False\" cmpocode=\"" + rtable.Rows[0]["productCode"] + "\" iproorderid=\"" + mtable.Rows[0]["MoId"] + "\" iswfcontrolled=\"0\" ufts=\"\" cmemo=\"" + rtable.Rows[0]["worker"] + rtable.Rows[0]["reason1"] + "\" " +
+                        "vt_id=\"63\" bisstqc=\"False\" cmpocode=\"" + rtable.Rows[0]["productCode"] + "\" iproorderid=\"" + mtable.Rows[0]["MoId"] + "\" iswfcontrolled=\"0\" ufts=\"\" cmemo=\"报工ID:" + sid + ";" + rtable.Rows[0]["worker"] + rtable.Rows[0]["reason1"] + "\" " +
                         "dnmaketime=\"" + DateTime.Now + "\" bomfirst=\"0\" chinvsn=\"\" iPrintCount=\"0\" cchecksignflag=\"\" editprop=\"\"/>" +
                         "</head>" +
                         "<body>" +
@@ -594,6 +604,13 @@ public partial class ajax_WQAddreportwork : Page_Base
                         "iordercode=\"" + (mtable.Rows[0]["OrderCode"] == null ? "" : mtable.Rows[0]["OrderCode"].ToString()) + "\" iorderseq=\"" + (mtable.Rows[0]["OrderSeq"] == null ? "" : mtable.Rows[0]["OrderSeq"].ToString()) + "\" bcosting=\"False\" bvmiused=\"False\" iexpiratdatecalcu=\"0\" cbinvsn=\"\" irowno=\"1\" cbsysbarcode=\"\" " +
                         "cplanlotcode=\"" + (mtable.Rows[0]["LPlanCode"] == null ? "" : mtable.Rows[0]["LPlanCode"].ToString()) + "\" taskguid=\"\" editprop=\"\"/>" +
                         "</body></voucher><runafter succeed=\"1\" dsc=\"0411处理成功!查询成功！\"/></ufinterface>";
+                        xmlData2 = AppendEfLoginXml(xmlData2, out efErrorMsg);
+                        if (string.IsNullOrEmpty(xmlData2))
+                        {
+                            tt.state = "1";
+                            tt.ErrorMsg = efErrorMsg;
+                            return tt;
+                        }
                         byte[] byteData2 = Encoding.UTF8.GetBytes(xmlData2);
                         using (var content = new ByteArrayContent(byteData2))
                         {
@@ -617,6 +634,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                                 {
                                     tt.ErrorMsg = "保存成功";
                                     uid2 = (string.IsNullOrEmpty(root.Attributes["retid"].Value) ? "" : root.Attributes["retid"].Value);
+                                    Updatebysqlgetcount2("update T_ReprotWork set uid2 = '" + uid2 + "' where id = '" + sid + "'");
                                 }
                             }
                         }
@@ -628,7 +646,7 @@ public partial class ajax_WQAddreportwork : Page_Base
                         "<head>" +
                         "<row id=\"\" brdflag=\"1\" cvouchtype=\"10\" csysbarcode=\"\" cwhcode=\"" + wcode + "\" ddate=\"" + rtable.Rows[0]["reportDate"] + "\" ccode=\"\" " +
                         "crdcode=\"108\" cdepcode=\"" + dcode + "\" chandler=\"\" cmaker=\"ding\" cwhname=\"废品仓\" cdepname=\"" + dname + "\" crdname=\"料废入库\" csource=\"生产订单\" cbustype=\"成品入库\" " +
-                        "vt_id=\"63\" bisstqc=\"False\" cmpocode=\"" + rtable.Rows[0]["productCode"] + "\" iproorderid=\"" + mtable.Rows[0]["MoId"] + "\" iswfcontrolled=\"0\" ufts=\"\" cmemo=\"" + rtable.Rows[0]["worker"] + rtable.Rows[0]["reason2"] + "\" " +
+                        "vt_id=\"63\" bisstqc=\"False\" cmpocode=\"" + rtable.Rows[0]["productCode"] + "\" iproorderid=\"" + mtable.Rows[0]["MoId"] + "\" iswfcontrolled=\"0\" ufts=\"\" cmemo=\"报工ID:" + sid + ";" + rtable.Rows[0]["worker"] + rtable.Rows[0]["reason2"] + "\" " +
                         "dnmaketime=\"" + DateTime.Now + "\" bomfirst=\"0\" chinvsn=\"\" iPrintCount=\"0\" cchecksignflag=\"\" editprop=\"\"/>" +
                         "</head>" +
                         "<body>" +
@@ -638,6 +656,13 @@ public partial class ajax_WQAddreportwork : Page_Base
                         "iordercode=\"" + (mtable.Rows[0]["OrderCode"] == null ? "" : mtable.Rows[0]["OrderCode"].ToString()) + "\" iorderseq=\"" + (mtable.Rows[0]["OrderSeq"] == null ? "" : mtable.Rows[0]["OrderSeq"].ToString()) + "\" bcosting=\"False\" bvmiused=\"False\" iexpiratdatecalcu=\"0\" cbinvsn=\"\" irowno=\"1\" cbsysbarcode=\"\" " +
                         "cplanlotcode=\"" + (mtable.Rows[0]["LPlanCode"] == null ? "" : mtable.Rows[0]["LPlanCode"].ToString()) + "\" taskguid=\"\" editprop=\"\"/>" +
                         "</body></voucher><runafter succeed=\"1\" dsc=\"0411处理成功!查询成功！\"/></ufinterface>";
+                        xmlData3 = AppendEfLoginXml(xmlData3, out efErrorMsg);
+                        if (string.IsNullOrEmpty(xmlData3))
+                        {
+                            tt.state = "1";
+                            tt.ErrorMsg = efErrorMsg;
+                            return tt;
+                        }
                         byte[] byteData3 = Encoding.UTF8.GetBytes(xmlData3);
                         using (var content = new ByteArrayContent(byteData3))
                         {
@@ -661,16 +686,18 @@ public partial class ajax_WQAddreportwork : Page_Base
                                 {
                                     tt.ErrorMsg = "保存成功";
                                     uid3 = (string.IsNullOrEmpty(root.Attributes["retid"].Value) ? "" : root.Attributes["retid"].Value);
+                                    Updatebysqlgetcount2("update T_ReprotWork set uid3 = '" + uid3 + "' where id = '" + sid + "'");
                                 }
                             }
                         }
                     }
 
 
+                    string sqlup2 = "update T_ReprotWork set uid = '" + uid + "',uid2='" + uid2 + "',uid3='" + uid3 + "' where id = '" + sid + "'";
+                    int up2 = Updatebysqlgetcount2(sqlup2);
+
                     if (istrue3 && istrue && istrue2)
                     {
-                        string sqlup2 = "update T_ReprotWork set uid = '" + uid + "',uid2='" + uid2 + "',uid3='" + uid3 + "' where id = '" + sid + "'";
-                        int up2 = Updatebysqlgetcount2(sqlup2);
                         tt.state = "0";
                         tt.ErrorMsg = "保存成功";
                         return tt;
@@ -703,6 +730,12 @@ public partial class ajax_WQAddreportwork : Page_Base
                     tt.ErrorMsg = ex.ToString();
                     return tt;
                 }
+                catch (Exception ex)
+                {
+                    tt.state = "1";
+                    tt.ErrorMsg = ex.ToString();
+                    return tt;
+                }
 
             }
         }
@@ -713,5 +746,24 @@ public partial class ajax_WQAddreportwork : Page_Base
     {
         public string state { get; set; }
         public string ErrorMsg { get; set; }
+    }
+
+    private string AppendEfLoginXml(string xmlData, out string errorMsg)
+    {
+        errorMsg = "";
+        string loginXml = ConfigurationManager.AppSettings["EfWebXmlLoginXml"];
+        if (string.IsNullOrWhiteSpace(loginXml))
+        {
+            return xmlData;
+        }
+
+        int insertIndex = xmlData.IndexOf('>');
+        if (insertIndex < 0)
+        {
+            errorMsg = "EfWebXml请求报文格式不正确";
+            return "";
+        }
+
+        return xmlData.Insert(insertIndex + 1, loginXml.Trim());
     }
 }

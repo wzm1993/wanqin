@@ -31,7 +31,7 @@ public class Page_Base : System.Web.UI.Page
         System.Web.HttpContext.Current.Response.Expires = 0;
         System.Web.HttpContext.Current.Response.Cache.SetCacheability(HttpCacheability.NoCache);
         System.Web.HttpContext.Current.Response.Write(serializer.Serialize(jsonObject));
-        System.Web.HttpContext.Current.Response.End();
+        System.Web.HttpContext.Current.ApplicationInstance.CompleteRequest();
     }
     
 
