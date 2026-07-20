@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 using System.Xml;
 public partial class ajax_WQAddreportwork2 : Page_Base
 {
-
+    //20260720
     protected async void Page_Load(object sender, EventArgs e)
     {
         MessageResponse response = new MessageResponse();
